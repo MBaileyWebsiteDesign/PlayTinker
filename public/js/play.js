@@ -33,6 +33,8 @@
   const base = `/games/${game.id}/index.html`;
   frame.src = base;
   frame.title = game.title;
+  // Puzzle games are taller than they are wide, so a game can ask for its own frame shape.
+  if (game.aspect) { frame.style.aspectRatio = game.aspect; frame.style.maxHeight = '88vh'; }
 
   // Inspect: show the real source code, with comments highlighted
   const src = await (await fetch(`/games/${game.id}/game.js`)).text();
@@ -46,6 +48,8 @@
   const form = document.getElementById('remix-form');
   form.innerHTML = game.params.map((p) => p.type === 'color'
     ? `<div class="field"><label for="p-${p.key}">${p.label}</label><input id="p-${p.key}" name="${p.key}" type="color" value="${p.value}"><span class="hint">${p.hint}</span></div>`
+    : p.type === 'select'
+    ? `<div class="field"><label for="p-${p.key}">${p.label}</label><select id="p-${p.key}" name="${p.key}">${p.options.map(([v, t]) => `<option value="${v}"${v === p.value ? ' selected' : ''}>${t}</option>`).join('')}</select><span class="hint">${p.hint}</span></div>`
     : `<div class="field"><div class="range-row"><label for="p-${p.key}">${p.label}</label><output id="o-${p.key}">${p.value}</output></div>
        <input id="p-${p.key}" name="${p.key}" type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.value}"><span class="hint">${p.hint}</span></div>`
   ).join('') + `<div class="btn-row"><button class="btn btn-lilac" type="submit">Try my remix</button><button class="btn btn-ghost" type="reset">Reset</button></div>`;

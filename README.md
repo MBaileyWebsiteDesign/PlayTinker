@@ -11,7 +11,7 @@ A free place to **play** original browser games, **create** your own with AI as 
 | Page | What it shows |
 |---|---|
 | `/` | Vision, three pillars, Creator's Check, promises |
-| `/play` | Game library with two working games. Each has **Play**, **Inspect** (real code and explanations) and **Remix** (change settings live) |
+| `/play` | Game library with three working games (Hedgehog Hop, Star Catcher, Pop Block Puzzle). Each has **Play**, **Inspect** (real code and explanations) and **Remix** (change settings live) |
 | `/create` | How creating works, plus a working **Prompt Builder** demo with an explained check report |
 | `/studio` | The **Creator Studio**: make and test a real game (see below) |
 | `/academy` | The seven levels, XP, and a working **Creator's Check** demo |
@@ -25,7 +25,7 @@ A free place to **play** original browser games, **create** your own with AI as 
 ```bash
 npm install
 npm run dev        # http://localhost:8080 (auto-reloads)
-npm test           # 26 tests using Node's built-in test runner
+npm test           # 32 tests using Node's built-in test runner
 ```
 
 Requires Node 20 or later. No AI keys or database are needed for the concept.
@@ -115,3 +115,13 @@ docs/                Architecture and decisions
 Games load in `<iframe sandbox="allow-scripts">`, so they can't access the site, cookies or accounts.
 
 See `docs/ARCHITECTURE.md` for how the real platform will grow from here.
+
+## Adding a game to the library
+
+Each game lives in `public/games/<id>/` as `index.html` plus `game.js` (the site's security policy blocks inline scripts, so the code must be in `game.js`; that is also the file **Inspect** shows). Then add an entry to `public/games/games.json`:
+
+- `params`: the **Remix** settings. Each one is added to the game's web address (`?key=value`) and the game reads it with `URLSearchParams`. Types: number slider (`min`, `max`, `step`), `"type": "color"`, or `"type": "select"` with `options` as `[value, label]` pairs.
+- `explain`: the **Inspect** notes, matched to numbered `// ---- N. ... ----` sections in `game.js`.
+- `aspect` (optional): the frame shape, e.g. `"3 / 5"` for a tall puzzle. Default is 16 / 10.
+
+`test/games.test.js` checks every listed game's files and settings. Pop Block Puzzle also has tests that its 15 photo pieces fill 7×8 exactly and that `generate()` always makes a solvable puzzle for every level size, difficulty and remix piece range.
