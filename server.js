@@ -84,6 +84,9 @@ app.get('/sandbox/run', (req, res) => {
 app.use('/api/studio', express.json({ limit: '200kb' }));
 app.use('/api/pip', express.json({ limit: '200kb' }));
 app.use(express.json({ limit: '20kb' }));
+// Games run in sandboxed iframes with no origin of their own, so the browser asks for the
+// site's fonts with CORS. Allow that for fonts only; they hold nothing private.
+app.use('/fonts', (req, res, next) => { res.set('Access-Control-Allow-Origin', '*'); next(); });
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h', index: false }));
 
 function renderPage(slug) {

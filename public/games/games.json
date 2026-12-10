@@ -42,5 +42,33 @@
       ["Section 5 · Catching", "An object is caught when it is level with the basket AND within half the basket's width of its centre."],
       ["Section 6 · Drawing a star", "<code>star()</code> joins ten points, alternating long and short, to make a five-pointed star."]
     ]
+  },
+  {
+    "id": "pop-block-puzzle",
+    "title": "Pop Block Puzzle",
+    "blurb": "Fit every coloured piece into the tray until no bubble is left. Based on a real pop-it puzzle.",
+    "controls": "Drag pieces · tap to rotate · R rotates, F flips",
+    "image": "/img/pop-block-puzzle.webp",
+    "madeBy": "PlayTinker team (example game)",
+    "visibility": "Public, approved",
+    "aspect": "3 / 5",
+    "params": [
+      { "key": "mode", "label": "Mode", "type": "select", "value": "climb", "options": [["climb", "Level climb (4×4 up to 10×10)"], ["classic", "Photo set 7×8 (the real toy)"]], "hint": "The photo set uses the toy's 15 real pieces" },
+      { "key": "diff", "label": "Difficulty to remix", "type": "select", "value": "normal", "options": [["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"], ["expert", "Expert"]], "hint": "Your settings below change this difficulty" },
+      { "key": "level", "label": "Start on level", "min": 1, "max": 13, "step": 1, "value": 1, "hint": "Level 1 is 4×4, level 13 is 10×10 (Level climb only)" },
+      { "key": "minPiece", "label": "Smallest piece", "min": 2, "max": 8, "step": 1, "value": 3, "hint": "Bubbles in the smallest piece (Level climb only)" },
+      { "key": "maxPiece", "label": "Biggest piece", "min": 2, "max": 8, "step": 1, "value": 5, "hint": "Bigger pieces = fewer, trickier pieces (Level climb only)" },
+      { "key": "hints", "label": "Hints", "min": 0, "max": 10, "step": 1, "value": 3, "hint": "10 means unlimited" },
+      { "key": "timer", "label": "Seconds per bubble", "min": 0, "max": 20, "step": 1, "value": 0, "hint": "0 = no countdown. Expert normally uses 7" },
+      { "key": "colours", "label": "Piece colours", "type": "select", "value": "all", "options": [["all", "All colours"], ["three", "Three colours"], ["one", "One colour (hardest)"]], "hint": "Fewer colours = harder to tell pieces apart (Level climb only)" },
+      { "key": "tray", "label": "Tray colour", "type": "color", "value": "#2b2b31", "hint": "Make it yours" }
+    ],
+    "explain": [
+      ["Section 1 · Settings", "The game reads its Remix settings from the web address with <code>URLSearchParams</code>. <code>num()</code> keeps each number inside safe limits, so a silly value can't break the game."],
+      ["Section 3 · The puzzle maker", "<code>generate()</code> walks the tray cell by cell. At each empty cell it grows a random piece of the chosen size. A lonely leftover cell joins a neighbour, so every puzzle can always be solved."],
+      ["Section 7 · Shapes as lists", "Each piece is a list of <code>[column, row]</code> cells. Rotating swaps them: <code>[x, y]</code> becomes <code>[-y, x]</code>. Flipping makes <code>x</code> negative."],
+      ["Section 9 · Dragging", "The game listens for pointer moves on the whole window, not just the piece. If a mouse button-up goes missing, it notices (no button held) and drops the piece, so nothing gets stuck."],
+      ["Section 8 · Winning", "<code>checkWin()</code> asks one question: is every piece placed? Pieces can only be placed where they fit, so all placed means every bubble is covered."]
+    ]
   }
 ]
