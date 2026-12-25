@@ -13,7 +13,7 @@ A free place to **play** original browser games, **create** your own with AI as 
 | Page | What it shows |
 |---|---|
 | `/` | Vision, the three steps (Vibe, Build, Play), Creator's Check, promises |
-| `/play` | Game library with three working games (Hedgehog Hop, Star Catcher, Pop Block Puzzle). Each has **Play**, **Inspect** (real code and explanations) and **Remix** (change settings live) |
+| `/play` | Game library with six working games (Hedgehog Hop, Star Catcher, Pop Block Puzzle, Caterpillar Crunch, Moon Post, Puddle Rally). Each has **Play**, **Inspect** (real code and explanations) and **Remix** (change settings live) |
 | `/create` | How creating works, plus a working **Prompt Builder** demo with an explained check report |
 | `/studio` | The **Creator Studio**: make and test a real game (see below) |
 | `/academy` | The seven levels, XP, and a working **Creator's Check** demo |
