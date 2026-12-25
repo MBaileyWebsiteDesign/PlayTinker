@@ -88,3 +88,82 @@ test('pop-block-puzzle: page is served and fonts can load inside the sandbox', a
   assert.strictEqual(font.status, 200);
   assert.strictEqual(font.headers.get('access-control-allow-origin'), '*');
 });
+
+// ---- Play the canvas games with robot players, without a browser ----
+function loadGame(id, query = '') {
+  const noop = () => {};
+  const ctx2d = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => ({ addColorStop: noop, width: 10 })), set: (t, k, v) => { t[k] = v; return true; } });
+  const canvas = { width: 800, height: 500, getContext: () => ctx2d, addEventListener: noop, getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 500 }) };
+  const world = { location: { search: query }, document: { getElementById: () => canvas }, addEventListener: noop, requestAnimationFrame: noop, URLSearchParams, console };
+  vm.createContext(world);
+  vm.runInContext(fs.readFileSync(path.join(GAMES, id, 'game.js'), 'utf8'), world);
+  return (code) => vm.runInContext(code, world);
+}
+const robots = {
+  'caterpillar-crunch': `
+    if (state === 'ready' || state === 'over') start();
+    if (state === 'waiting') turn(1, 0);
+    if (state === 'playing' && !turns.length) {
+      // breadth-first search for a safe way to the leaf
+      const key = (p) => p.x + ',' + p.y, full = new Set([...body.slice(0, -1), ...stones].map(key));
+      const move = (p, d) => { const q = { x: p.x + d.x, y: p.y + d.y }; if (EDGES === 'wrap') { q.x = (q.x + COLS) % COLS; q.y = (q.y + ROWS) % ROWS; } return q; };
+      const ok = (p) => p.x >= 0 && p.y >= 0 && p.x < COLS && p.y < ROWS && !full.has(key(p));
+      const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }], seen = new Set([key(body[0])]);
+      let q = dirs.map((d) => ({ p: move(body[0], d), d })).filter((o) => ok(o.p)), pick = q[0];
+      while (q.length) { const o = q.shift(); if (seen.has(key(o.p))) continue; seen.add(key(o.p)); if (leaf && same(o.p, leaf)) { pick = o; break; } dirs.forEach((d) => { const n = move(o.p, d); if (ok(n)) q.push({ p: n, d: o.d }); }); }
+      if (pick) turn(pick.d.x, pick.d.y);
+    }`,
+  'moon-post': `
+    if (state !== 'playing') { if (stateTime > 0.7 || state === 'ready') next(); }
+    else {
+      const pad = pads.find((p) => p.times === 1), away = (pad.x1 + pad.x2) / 2 - ship.x, clear = Math.abs(away) < (pad.x2 - pad.x1) / 2 - 22;
+      const want = Math.max(-45, Math.min(45, away * 0.6));
+      keys.ArrowRight = ship.vx < want - 4; keys.ArrowLeft = ship.vx > want + 4;
+      const room = (clear ? pad.y - LEGS : Math.min(...ground) - LEGS - 25) - ship.y;
+      keys.ArrowUp = ship.vy > (clear ? Math.min(75, Math.max(18, room * 0.7)) : Math.max(-20, Math.min(50, room * 0.7)));
+    }`,
+  'puddle-rally': `
+    if (state === 'ready' || state === 'finished') next();
+    const goal = road[wrap(me.i + 11)], gap = angleGap(Math.atan2(goal.y - me.y, goal.x - me.x), me.angle);
+    keys.ArrowRight = gap > 0.08; keys.ArrowLeft = gap < -0.08; keys.ArrowUp = true;`,
+};
+const play = (run, id, seconds, until = 'false') => run(`(() => { for (let f = 0; f < ${seconds} * 60; f++) { ${robots[id]}\n update(1 / 60); if (f % 30 === 0) draw(); if (${until}) return true; } return false; })()`);
+
+for (const id of Object.keys(robots)) {
+  test(`${id}: works at the lowest and highest of every setting, and with silly values`, () => {
+    const g = games.find((x) => x.id === id);
+    const queries = ['?' + g.params.map((p) => `${p.key}=banana`).join('&')];
+    for (const p of g.params) for (const v of p.options ? p.options.map((o) => o[0]) : p.type === 'color' ? ['#ff0000'] : [p.min, p.max]) queries.push(`?${p.key}=${v}`);
+    for (const q of queries) {
+      const run = loadGame(id, q); play(run, id, 40);
+      const me = { 'caterpillar-crunch': 'body[0].x + body[0].y + score', 'moon-post': 'ship.x + ship.y + score', 'puddle-rally': 'me.x + me.y + me.along' }[id];
+      assert.ok(Number.isFinite(run(me)), q);
+    }
+  });
+}
+
+test('caterpillar-crunch: gardens can be finished, with or without a fence', () => {
+  for (const q of ['', '?edges=fence', '?stones=6']) for (let i = 0; i < 5; i++) assert.ok(play(loadGame('caterpillar-crunch', q), 'caterpillar-crunch', 400, 'garden === 4'), q);
+});
+test('caterpillar-crunch: two quick turns are both remembered, and turning straight back is ignored', () => {
+  const run = loadGame('caterpillar-crunch');
+  run('start(); turn(1, 0); turn(-1, 0)'); assert.strictEqual(run('turns.length'), 0);
+  run('turn(0, -1); turn(-1, 0); step(); step()');
+  assert.strictEqual(run('body[0].x + "," + body[0].y + "," + lives'), '4,4,3');
+});
+test('moon-post: a careful pilot can land on moon after moon', () => {
+  let crashes = 0;
+  for (let i = 0; i < 20; i++) { const run = loadGame('moon-post'); assert.ok(play(run, 'moon-post', 600, "moon === 11 || state === 'over'")); assert.strictEqual(run('moon'), 11); crashes += 3 - run('ships'); }
+  assert.ok(crashes <= 6, `${crashes} crashes in 200 landings`);
+});
+test('moon-post: doing nothing always ends in a bump, never a delivery', () => {
+  for (let i = 0; i < 30; i++) { const run = loadGame('moon-post'); run("next(); for (let f = 0; f < 1200 && state === 'playing'; f++) update(1 / 60)"); assert.strictEqual(run('state'), 'crashed'); }
+});
+test('puddle-rally: races finish on both tracks, and laps cannot be skipped', () => {
+  for (const q of ['', '?track=pond', '?drive=manual', '?rivals=0']) assert.ok(play(loadGame('puddle-rally', q), 'puddle-rally', 90, "state === 'finished'"), q);
+  // Jumping straight across the grass must not count as going round
+  const run = loadGame('puddle-rally'); play(run, 'puddle-rally', 6);
+  const before = run('me.along');
+  run('{ const p = road[wrap(me.i + N / 2)]; me.x = p.x; me.y = p.y; me.vx = me.vy = 0; } update(1 / 60)');
+  assert.ok(Math.abs(run('me.along') - before) <= 65);
+});
