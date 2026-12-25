@@ -1,5 +1,5 @@
 /**
- * PlayTinker concept website (working name).
+ * Vibe Build Play website (www.vibebuildplay.co.uk).
  *
  * A deliberately small Express app:
  *  - wraps each page in /pages with a shared layout
@@ -19,20 +19,50 @@ const { listTemplates } = require('./lib/studio-templates');
 const app = express();
 const PORT = process.env.PORT || 8080;
 const PAGES_DIR = path.join(__dirname, 'pages');
+// The public address, used for canonical links, sharing previews and the sitemap.
+const SITE_HOST = 'www.vibebuildplay.co.uk';
+const SITE_URL = `https://${SITE_HOST}`;
+// Old addresses that should forward to SITE_HOST, e.g. "playtinker-concept.fly.dev".
+// Only set REDIRECT_HOSTS once the domain is confirmed working, or those visitors get stranded.
+const REDIRECT_HOSTS = new Set(['vibebuildplay.co.uk',
+  ...String(process.env.REDIRECT_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean)]);
+REDIRECT_HOSTS.delete(SITE_HOST); // never redirect the site to itself
 const layout = fs.readFileSync(path.join(__dirname, 'layout.html'), 'utf8');
+
+const DESCRIPTION = 'A free place to turn your ideas into browser games. Describe it, build it step by step with AI as your helper, then play it. No adverts, any age.';
 
 // Page registry: slug -> metadata. Order drives the main navigation.
 const PAGES = {
-  '':               { file: 'home',     title: 'Imagine it. Tinker with it. Play it.', nav: null },
-  'play':           { file: 'play',     title: 'Play',                    nav: 'Play' },
-  'create':         { file: 'create',   title: 'Create',                  nav: 'Create' },
-  'studio':         { file: 'studio',   title: 'Creator Studio',          nav: 'Studio' },
-  'academy':        { file: 'academy',  title: 'Academy',                 nav: 'Academy' },
-  'build-your-own': { file: 'build',    title: 'Build your own',          nav: 'Build your own' },
-  'parents':        { file: 'parents',  title: 'Parents & Educators',     nav: 'Parents & Educators' },
-  'safety':         { file: 'safety',   title: 'Privacy & Safety',        nav: 'Privacy & Safety' },
-  'about':          { file: 'about',    title: 'About',                   nav: 'About' },
+  '':               { file: 'home',     title: 'Vibe it. Build it. Play it.', nav: null },
+  'play':           { file: 'play',     title: 'Play',                    nav: 'Play',
+                      description: 'Play free, original browser games with no adverts. Look inside each one to see how it works, then remix it.' },
+  'create':         { file: 'create',   title: 'Create',                  nav: 'Create',
+                      description: 'Learn how to turn an idea into a game, and test how clearly you explain it with the Prompt Builder.' },
+  'studio':         { file: 'studio',   title: 'Creator Studio',          nav: 'Studio',
+                      description: 'Make and test your own browser game with help from Pip, the robot guide. Free, with nothing to install.' },
+  'academy':        { file: 'academy',  title: 'Academy',                 nav: 'Academy',
+                      description: 'Seven levels of real software-making skills, from first ideas to releasing a finished game.' },
+  'build-your-own': { file: 'build',    title: 'Build your own',          nav: 'Build your own',
+                      description: 'The tools behind Vibe Build Play: ChatGPT, Claude, GitHub and Fly.io, and how to use them for your own projects.' },
+  'parents':        { file: 'parents',  title: 'Parents & Educators',     nav: 'Parents & Educators',
+                      description: 'How Vibe Build Play works for families and schools: free, no adverts, and private by default.' },
+  'safety':         { file: 'safety',   title: 'Privacy & Safety',        nav: 'Privacy & Safety',
+                      description: 'Our privacy and safety commitments, and how we use AI honestly.' },
+  'about':          { file: 'about',    title: 'About',                   nav: 'About',
+                      description: 'Why Vibe Build Play exists, where we are now and how to help.' },
 };
+
+// One public address: forward the bare domain (and any listed old addresses) to www.
+// Every other host (staging, fly.dev) still works but asks search engines not to list it.
+app.use((req, res, next) => {
+  const host = String(req.headers.host || '').toLowerCase().replace(/:\d+$/, '');
+  if (REDIRECT_HOSTS.has(host) && req.path !== '/healthz') {
+    const permanent = req.method === 'GET' || req.method === 'HEAD';
+    return res.redirect(permanent ? 301 : 308, SITE_URL + req.originalUrl);
+  }
+  if (host !== SITE_HOST) res.set('X-Robots-Tag', 'noindex');
+  next();
+});
 
 // Security headers. Games are additionally isolated in sandboxed iframes.
 app.disable('x-powered-by');
@@ -89,6 +119,15 @@ app.use(express.json({ limit: '20kb' }));
 app.use('/fonts', (req, res, next) => { res.set('Access-Control-Allow-Origin', '*'); next(); });
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h', index: false }));
 
+// Fill the shared layout. The body goes in last, as-is, so page text is never treated as a placeholder.
+const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+function fillLayout({ title, description, url, nav, page, body }) {
+  const text = { title: escapeHtml(title), description: escapeHtml(description || DESCRIPTION), url, site: SITE_URL, nav, page };
+  return layout
+    .replace(/\{\{(title|description|url|site|nav|page)\}\}/g, (_, k) => text[k])
+    .replace('{{body}}', () => body);
+}
+
 function renderPage(slug) {
   const meta = PAGES[slug];
   const body = fs.readFileSync(path.join(PAGES_DIR, `${meta.file}.html`), 'utf8');
@@ -96,11 +135,7 @@ function renderPage(slug) {
     .filter(([, m]) => m.nav)
     .map(([s, m]) => `<a href="/${s}"${s === slug ? ' aria-current="page"' : ''}>${m.nav}</a>`)
     .join('');
-  return layout
-    .replace('{{title}}', meta.title)
-    .replace('{{nav}}', nav)
-    .replace('{{body}}', body)
-    .replace('{{page}}', meta.file);
+  return fillLayout({ title: meta.title, description: meta.description, url: `${SITE_URL}/${slug}`, nav, page: meta.file, body });
 }
 
 // Cache rendered pages in production; re-read in development for fast editing.
@@ -143,14 +178,18 @@ app.post('/api/studio/check', (req, res) => {
   res.json(gameCheck({ code: String(b.code || ''), runtime: b.runtime || null, testPlan: Array.isArray(b.testPlan) ? b.testPlan.slice(0, 50) : [] }));
 });
 
+app.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nDisallow: /api/\nDisallow: /sandbox/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`));
+app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
+    Object.keys(PAGES).map((s) => `  <url><loc>${SITE_URL}/${s}</loc></url>`).join('\n')}\n</urlset>\n`));
+
 app.get('/healthz', (req, res) => res.json({ ok: true }));
 
 app.use((req, res) => res.status(404).type('html').send(
-  layout.replace('{{title}}', 'Not found').replace('{{nav}}', '').replace('{{page}}', 'notfound')
-    .replace('{{body}}', '<section class="wrap pad center"><h1>Oops, that page wandered off.</h1><p><a class="btn btn-orange" href="/">Back home</a></p></section>')
+  fillLayout({ title: 'Not found', url: SITE_URL, nav: '', page: 'notfound', body: '<section class="wrap pad center"><h1>Oops, that page wandered off.</h1><p><a class="btn btn-orange" href="/">Back home</a></p></section>' })
 ));
 
 if (require.main === module) {
-  app.listen(PORT, '0.0.0.0', () => console.log(`PlayTinker concept running on http://localhost:${PORT}`));
+  app.listen(PORT, '0.0.0.0', () => console.log(`Vibe Build Play running on http://localhost:${PORT}`));
 }
 module.exports = app;

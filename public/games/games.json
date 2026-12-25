@@ -5,7 +5,7 @@
     "blurb": "Jump the logs, munch the apples. How far can you go?",
     "controls": "Space or tap to jump",
     "image": "/img/island.webp",
-    "madeBy": "PlayTinker team (example game)",
+    "madeBy": "Vibe Build Play team (example game)",
     "visibility": "Public, approved",
     "params": [
       { "key": "gravity", "label": "Gravity", "min": 0.2, "max": 1.6, "step": 0.1, "value": 0.7, "hint": "Lower = floaty moon jumps" },
@@ -27,7 +27,7 @@
     "blurb": "Catch the falling stars and dodge the space rocks.",
     "controls": "Arrow keys, or drag",
     "image": "/img/academy.webp",
-    "madeBy": "PlayTinker team (example game)",
+    "madeBy": "Vibe Build Play team (example game)",
     "visibility": "Public, approved",
     "params": [
       { "key": "fall", "label": "Fall speed", "min": 1, "max": 8, "step": 0.5, "value": 3, "hint": "How fast things drop" },
@@ -49,7 +49,7 @@
     "blurb": "Fit every coloured piece into the tray until no bubble is left. Based on a real pop-it puzzle.",
     "controls": "Drag pieces · tap to rotate · R rotates, F flips",
     "image": "/img/pop-block-puzzle.webp",
-    "madeBy": "PlayTinker team (example game)",
+    "madeBy": "Vibe Build Play team (example game)",
     "visibility": "Public, approved",
     "aspect": "3 / 5",
     "params": [
@@ -69,6 +69,80 @@
       ["Section 7 · Shapes as lists", "Each piece is a list of <code>[column, row]</code> cells. Rotating swaps them: <code>[x, y]</code> becomes <code>[-y, x]</code>. Flipping makes <code>x</code> negative."],
       ["Section 9 · Dragging", "The game listens for pointer moves on the whole window, not just the piece. If a mouse button-up goes missing, it notices (no button held) and drops the piece, so nothing gets stuck."],
       ["Section 8 · Winning", "<code>checkWin()</code> asks one question: is every piece placed? Pieces can only be placed where they fit, so all placed means every bubble is covered."]
+    ]
+  },
+  {
+    "id": "caterpillar-crunch",
+    "title": "Caterpillar Crunch",
+    "blurb": "Munch leaves, grow longer and turn into a butterfly. Just don't bump into yourself!",
+    "controls": "Arrow keys, or swipe",
+    "image": "/img/caterpillar-crunch.webp",
+    "madeBy": "Vibe Build Play team (example game)",
+    "visibility": "Public, approved",
+    "params": [
+      {"key": "speed", "label": "Speed", "min": 2, "max": 14, "step": 1, "value": 6, "hint": "Squares moved every second. Lower = calmer"},
+      {"key": "leaves", "label": "Leaves to become a butterfly", "min": 3, "max": 30, "step": 1, "value": 8, "hint": "More leaves = a longer caterpillar"},
+      {"key": "stones", "label": "Extra stones per garden", "min": 0, "max": 6, "step": 1, "value": 3, "hint": "0 means no stones at all"},
+      {"key": "lives", "label": "Lives", "min": 1, "max": 9, "step": 1, "value": 3, "hint": "How many bumps you can survive"},
+      {"key": "edges", "label": "Garden edges", "type": "select", "value": "wrap", "options": [["wrap", "Go through and pop out the other side"], ["fence", "A fence (harder)"]], "hint": "What happens at the edge of the garden"},
+      {"key": "colour", "label": "Caterpillar colour", "type": "color", "value": "#9B8AFB", "hint": "Make it yours"}
+    ],
+    "explain": [
+      ["Section 3 · The caterpillar is a list", "<code>body</code> is a list of squares with the head first. That one list is all the game needs to draw it, move it and spot bumps."],
+      ["Section 4 · Remembering quick turns", "Fast turns wait in a list called <code>turns</code>. Without this <b>queue</b>, pressing two keys quickly would lose one of them."],
+      ["Section 5 · Fair gardens", "<code>allReachable()</code> spreads out from the start like spilled water. If a new stone would block any square, the stone is taken away again."],
+      ["Section 7 · The moving trick", "Nothing really slides along. Each step adds a new head with <code>unshift</code> and removes the tail with <code>pop</code>. To grow, just skip removing the tail."],
+      ["Section 7 · Wrapping round", "<code>(head.x + COLS) % COLS</code> uses the remainder after dividing. Walk off the right side at 20 and you get 0, the left side."]
+    ]
+  },
+  {
+    "id": "moon-post",
+    "title": "Moon Post",
+    "blurb": "Deliver parcels to the moon. Fire your engine, save your fuel and land gently.",
+    "controls": "Up or Space for engine, left and right to steer · or hold the screen",
+    "image": "/img/moon-post.webp",
+    "madeBy": "Vibe Build Play team (example game)",
+    "visibility": "Public, approved",
+    "params": [
+      {"key": "gravity", "label": "Gravity", "min": 1, "max": 7, "step": 0.5, "value": 3, "hint": "How hard the moon pulls you down"},
+      {"key": "engine", "label": "Engine power", "min": 8, "max": 20, "step": 1, "value": 9, "hint": "Stronger is not always easier!"},
+      {"key": "fuel", "label": "Fuel", "min": 40, "max": 300, "step": 10, "value": 100, "hint": "How much you get for each parcel"},
+      {"key": "safe", "label": "Safe landing speed", "min": 20, "max": 100, "step": 5, "value": 45, "hint": "Higher = more forgiving"},
+      {"key": "steer", "label": "Steering", "type": "select", "value": "simple", "options": [["simple", "Simple (ship stays upright)"], ["tilt", "Real rocket (ship tilts)"]], "hint": "Tilting is much harder, like a real lander"},
+      {"key": "colour", "label": "Ship colour", "type": "color", "value": "#FF9842", "hint": "Make it yours"}
+    ],
+    "explain": [
+      ["Section 4 · One question, two answers", "<code>pressing.engine()</code> is true for a key <b>or</b> a finger. The rest of the game doesn't need to know which one you used."],
+      ["Section 5 · Making hills", "Two <code>Math.sin</code> waves added together make bumpy ground. Random starting points give every moon a different shape."],
+      ["Section 6 · Forces", "Gravity and the engine change your <b>speed</b>. Your speed changes your <b>position</b>. That is why the ship keeps drifting after you let go, just like in space."],
+      ["Section 7 · Three questions", "<code>touchDown()</code> asks: are you on a pad, slow enough, and the right way up? If not, it tells you which one went wrong."],
+      ["Section 7 · Risk and reward", "The small pad is worth double and saved fuel earns extra. Giving players a choice makes a simple game more interesting."]
+    ]
+  },
+  {
+    "id": "puddle-rally",
+    "title": "Puddle Rally",
+    "blurb": "Race round the rainy park. Dodge the puddles, hit the boost arrows and beat your rivals.",
+    "controls": "Left and right arrows to steer, down to brake · or hold the left or right of the screen",
+    "image": "/img/puddle-rally.webp",
+    "madeBy": "Vibe Build Play team (example game)",
+    "visibility": "Public, approved",
+    "params": [
+      {"key": "speed", "label": "Top speed", "min": 100, "max": 320, "step": 10, "value": 180, "hint": "Lower = easier to steer"},
+      {"key": "grip", "label": "Tyre grip", "min": 1, "max": 12, "step": 1, "value": 7, "hint": "Low = slide round corners"},
+      {"key": "rivals", "label": "Rival cars", "min": 0, "max": 5, "step": 1, "value": 3, "hint": "0 = practise on your own"},
+      {"key": "rivalspeed", "label": "Rival speed (%)", "min": 50, "max": 120, "step": 5, "value": 85, "hint": "100 = as fast as you"},
+      {"key": "laps", "label": "Laps", "min": 1, "max": 9, "step": 1, "value": 3, "hint": "How many times round"},
+      {"key": "track", "label": "Track", "type": "select", "value": "park", "options": [["park", "Twisty park"], ["pond", "Round the pond (easier)"]], "hint": "Two tracks to try"},
+      {"key": "drive", "label": "Driving", "type": "select", "value": "auto", "options": [["auto", "Goes by itself, you steer"], ["manual", "Hold Up to go"]], "hint": "Manual gives you more control"},
+      {"key": "colour", "label": "Car colour", "type": "color", "value": "#9B8AFB", "hint": "Make it yours"}
+    ],
+    "explain": [
+      ["Section 3 · Dots into a road", "The track is only a short list of dots. A <b>curve</b> sum joins them smoothly, so you could design a new track by moving the dots."],
+      ["Section 7 · Sliding", "The car has a direction it <b>points</b> and a direction it <b>moves</b>. <code>GRIP</code> pulls the two together. In a puddle grip drops, so you slide."],
+      ["Section 8 · No shortcuts", "The game only looks at road points near your last one. Cutting across the grass doesn't count, so everyone has to go all the way round."],
+      ["Section 9 · Keeping it close", "<code>catchUp</code> makes rivals ahead ease off and rivals behind try harder. Many racing games do this, called rubber banding. Do you think it is fair?"],
+      ["Section 11 · Fair on every screen", "Some screens refresh twice as fast as others. The loop measures real time, so the race is the same speed on all of them."]
     ]
   }
 ]

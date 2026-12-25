@@ -1,4 +1,4 @@
-# PlayTinker concept site: small production image for Fly.io
+# Vibe Build Play site: small production image for Fly.io
 FROM node:22-alpine
 ENV NODE_ENV=production
 WORKDIR /app

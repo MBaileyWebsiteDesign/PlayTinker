@@ -4,7 +4,8 @@
 
 | Decision | Detail |
 |---|---|
-| Name | **PlayTinker** for now; will change |
+| Name | **Vibe Build Play** (renamed from PlayTinker, 25 December 2026) |
+| Domain | **www.vibebuildplay.co.uk**. The bare domain forwards to www |
 | Business model | **Free for everyone.** No adverts, no selling data |
 | Audience | **No minimum or maximum age.** Designed with children in mind, focused on better prompting; anyone can use it |
 | Images | **ChatGPT** for image creation (team-side) |
@@ -42,7 +43,7 @@ Studio page (/studio) ──postMessage──► /sandbox/run  (visible preview)
 - **Loop guard:** every `for`/`while`/`do` body gets a check (line numbers unchanged). A loop that blocks for 1.5s is stopped with an error pointing at its line, instead of freezing the page.
 - **Authorship:** a line diff after every change records who wrote each line (starter, Pip, you), shown in the editor and kept with every version.
 - **Pip's contract:** Claude returns JSON `{reply, code, summary, explain[], testIdeas[]}`; the server validates it and falls back to practice mode on any failure.
-- **Before real users:** serve the runner from a separate domain (e.g. `playtinker-games.net`) so user code never shares a site with accounts.
+- **Before real users:** serve the runner from a separate domain (e.g. `vibebuildplay-games.co.uk`) so user code never shares a site with accounts.
 
 ## The check record (the key design decision)
 
@@ -78,7 +79,6 @@ Review is recommended automatically when: any answer is too short to judge confi
 
 ## Open questions
 
-- Final name and domain
 - Funding model to sustain a free service (grants, sponsorship, donations?)
 - Approach to age assurance and parental consent, given there are no age limits
 - Whether adults without children get a self-managed account
