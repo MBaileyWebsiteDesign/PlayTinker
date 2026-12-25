@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PlayTinker safe preview</title>
+<title>Vibe Build Play safe preview</title>
 <style>
   html, body { margin: 0; height: 100%; background: #0B1830; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; }
@@ -16,7 +16,7 @@
 <div id="pt-stop" role="alert"></div>
 <script>
 /*
- * PlayTinker safe preview runner.
+ * Vibe Build Play safe preview runner.
  * Served with a strict Content Security Policy (no network, no storage access, sandboxed
  * opaque origin). It receives game code from the Studio by postMessage, runs it, reports
  * errors and console output back, and (in test mode) runs automatic checks.
@@ -86,7 +86,7 @@
   };
 
   // No pop-ups in the sandbox
-  window.alert = window.confirm = window.prompt = function (m) { console.warn('Pop-ups are turned off in PlayTinker games: ' + m); return null; };
+  window.alert = window.confirm = window.prompt = function (m) { console.warn('Pop-ups are turned off in Vibe Build Play games: ' + m); return null; };
 
   // Loop guard: every for/while/do loop calls this. If one runs for more than 1.5s
   // without letting the browser breathe, it is stopped instead of freezing the page.
@@ -101,7 +101,7 @@
       queueMicrotask(function () { loopStart = 0; loopCount = 0; });
     } else if (now - loopStart > 1500) {
       dead = true;
-      stop('The loop on line ' + loopLine + ' ran for too long, so PlayTinker stopped the game. Check that your loop can finish.');
+      stop('The loop on line ' + loopLine + ' ran for too long, so Vibe Build Play stopped the game. Check that your loop can finish.');
       var le = new Error('A loop ran for too long, so it was stopped. Check that your loop can finish.');
       le.ptLoop = true;
       throw le;

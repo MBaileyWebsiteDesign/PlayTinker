@@ -109,7 +109,7 @@
     rd.remixed = true;
     if (REMIX.tray) document.documentElement.style.setProperty('--board', REMIX.tray);
   }
-  // Inside the PlayTinker page the title is already shown, so hide ours to save space.
+  // Inside the Vibe Build Play page the title is already shown, so hide ours to save space.
   try { if (window.self !== window.top) document.documentElement.classList.add('embedded'); } catch (e) { document.documentElement.classList.add('embedded'); }
 
   // ---- 4. Game state: everything the game needs to remember ----
@@ -123,7 +123,7 @@
   var secs = 0, limit = 0, timer = null, solved = false, result = '', hints = 0, hintsLeft = 0, suppress = false;
   var soundOn = true, ac = null, msgTimer = null, wave = false;
   var store = { mode: 'climb', diff: 'normal', best: {}, top: {} };
-  // Saved progress. Inside the PlayTinker sandbox storage is switched off, so this quietly does nothing.
+  // Saved progress. Inside the Vibe Build Play sandbox storage is switched off, so this quietly does nothing.
 
   try {
     var raw = JSON.parse(localStorage.getItem('popblock-v2') || 'null');

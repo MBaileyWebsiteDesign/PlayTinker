@@ -1,4 +1,4 @@
-/* PlayTinker concept site: provisional design system */
+/* Vibe Build Play design system */
 @font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(/fonts/fredoka-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(/fonts/fredoka-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(/fonts/fredoka-latin-700-normal.woff2) format('woff2')}
@@ -43,13 +43,18 @@ code,pre,.mono{font-family:var(--mono)}
 .header-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--head);font-weight:700;font-size:1.6rem;color:var(--midnight)}
 .brand img{border-radius:14px;background:var(--mint)}
-.brand b,.brand-foot b{color:var(--teal-dark);font-weight:700}
+.wordmark{white-space:nowrap;letter-spacing:-.01em}
+/* Brand colours: one per word. The darker set is for light backgrounds. */
+.w-vibe{color:#5B47D6}.w-build{color:var(--orange-dark)}.w-play{color:var(--teal-dark)}
+.site-footer .w-vibe{color:#B9ADFF}.site-footer .w-build{color:var(--orange)}.site-footer .w-play{color:#5FD6CC}
+.p-vibe{background:var(--lilac)}.p-build{background:var(--orange)}.p-play{background:var(--teal)}
+.band .p-vibe,.band .p-vibe h3{color:#1B1340}.band .p-build,.band .p-build h3{color:#3A1D05}.band .p-play,.band .p-play h3{color:#06302C}
 .main-nav{display:flex;flex-wrap:wrap;gap:4px}
 .main-nav a{padding:10px 14px;border-radius:12px;text-decoration:none;color:var(--midnight);font-weight:800;font-size:.97rem}
 .main-nav a:hover{background:var(--mint-soft)}
 .main-nav a[aria-current=page]{background:var(--midnight);color:#fff}
 .menu-btn{display:none;font:inherit;font-weight:800;background:var(--midnight);color:#fff;border:0;border-radius:12px;padding:10px 16px;min-height:44px}
-@media (max-width:1020px){
+@media (max-width:1180px){
   .menu-btn{display:block}
   .main-nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--cream);flex-direction:column;padding:12px 22px 20px;border-bottom:1px solid var(--line)}
   .main-nav.open{display:flex}
@@ -67,7 +72,6 @@ code,pre,.mono{font-family:var(--mono)}
 
 /* Hero */
 .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding-top:56px;padding-bottom:72px}
-.hero h1 span{color:var(--orange-dark)}
 .hero-art{position:relative}
 .hero-art .main{width:100%;height:auto;aspect-ratio:4/3.4;object-fit:cover;border-radius:var(--r-lg);box-shadow:var(--shadow)}
 .hero-art .pip{position:absolute;left:-26px;bottom:-30px;width:170px;height:auto;border-radius:26px;border:6px solid var(--cream);box-shadow:var(--shadow)}
@@ -90,6 +94,9 @@ code,pre,.mono{font-family:var(--mono)}
 .card.dark h3,.card.dark h2{color:#fff}
 .card img.cover{width:calc(100% + 48px);margin:-24px -24px 18px;height:200px;object-fit:cover;border-radius:var(--r) var(--r) 0 0;max-width:none}
 .pillar{border-radius:var(--r-lg);padding:30px}
+.blocks{margin-top:28px}
+.pillar{display:flex;flex-direction:column;align-items:flex-start}.pillar .btn{margin-top:auto}
+.pillar h3{font-size:1.9rem}
 .pillar .num{font-family:var(--head);font-weight:700;font-size:3rem;line-height:1}
 .band{background:var(--midnight);color:#E3EBF5}
 .band h2,.band h3{color:#fff}
@@ -200,7 +207,6 @@ details.faq p{margin:10px 0 0}
 .site-footer a:hover{color:#fff}
 .site-footer .small{color:#A9B9CD}
 .brand-foot{font-family:var(--head);font-weight:700;font-size:1.6rem;color:#fff;margin-bottom:4px}
-.brand-foot b{color:#5FD6CC}
 @media (max-width:700px){.footer-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 [id],.report{scroll-margin-top:96px}

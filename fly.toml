@@ -1,9 +1,10 @@
-# Fly.io configuration for the PlayTinker LIVE site (deployed from the main branch).
+# Fly.io configuration for the Vibe Build Play LIVE site (deployed from the main branch).
 # Staging uses fly.staging.toml (app playtinker-concept-staging).
 #
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
 
+# Fly apps can't be renamed, so this keeps the site's old name. Visitors use www.vibebuildplay.co.uk.
 app = 'playtinker-concept'
 primary_region = 'lhr'
 
