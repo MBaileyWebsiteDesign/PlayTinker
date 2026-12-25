@@ -1,4 +1,4 @@
-// PlayTinker Creator Studio: chat with Pip, code with Pip's lines highlighted, safe preview,
+// Vibe Build Play Creator Studio: chat with Pip, code with Pip's lines highlighted, safe preview,
 // automatic tests and checks, a test plan, versions and export.
 import { $, $$, esc, carryAuthors, changedRange, diffLines, timeAgo, uid } from './util.js';
 import { CodeEditor } from './editor.js';
@@ -45,7 +45,7 @@ function updateDirty() {
 function setView(view) {
   studio.dataset.view = view;
   $$('.st-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
-  try { localStorage.setItem('playtinker.studio.view', view); } catch (e) { /* ignore */ }
+  try { localStorage.setItem('vibebuildplay.studio.view', view); } catch (e) { /* ignore */ }
   if (view === 'simple') {
     const active = $('.st-tabs [aria-selected=true]');
     if (active && active.classList.contains('tech-only')) $('#t-code').click();
@@ -522,7 +522,7 @@ function exportFiles() {
   const slug = (project.title || 'my-game').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-game';
   const html = indexHtml(project.title);
   const plan = project.testPlan.map((t) => `- [${t.status === 'pass' ? 'x' : ' '}] ${t.text}${t.status === 'fail' ? ' (BROKEN)' : ''}`).join('\n');
-  const readme = `# ${project.title}\n\nA browser game made with PlayTinker's Creator Studio (made with help from Pip, an AI helper).\n\n## Play it\n\nOpen \`index.html\` in a web browser. That's it: no installs needed.\n\n## Files\n\n- \`index.html\`: the page with the game canvas\n- \`game.js\`: all the game code (settings are at the top)\n- \`TEST-PLAN.md\`: how this game was tested\n- \`check-record.json\`: the latest automatic check, with its reasoning\n\n## Put it online with GitHub Pages\n\n1. Create a new public repository on GitHub.\n2. Choose **Add file → Upload files** and upload these files.\n3. Go to **Settings → Pages**, pick the \`main\` branch and save.\n4. After a minute your game is live at \`https://<your-username>.github.io/<repository-name>/\`.\n\nVersion ${project.versions[project.versions.length - 1].n}, exported ${new Date().toLocaleDateString('en-GB')}.\n`;
+  const readme = `# ${project.title}\n\nA browser game made with Vibe Build Play's Creator Studio (made with help from Pip, an AI helper).\n\n## Play it\n\nOpen \`index.html\` in a web browser. That's it: no installs needed.\n\n## Files\n\n- \`index.html\`: the page with the game canvas\n- \`game.js\`: all the game code (settings are at the top)\n- \`TEST-PLAN.md\`: how this game was tested\n- \`check-record.json\`: the latest automatic check, with its reasoning\n\n## Put it online with GitHub Pages\n\n1. Create a new public repository on GitHub.\n2. Choose **Add file → Upload files** and upload these files.\n3. Go to **Settings → Pages**, pick the \`main\` branch and save.\n4. After a minute your game is live at \`https://<your-username>.github.io/<repository-name>/\`.\n\nVersion ${project.versions[project.versions.length - 1].n}, exported ${new Date().toLocaleDateString('en-GB')}.\n`;
   const files = [
     { name: `${slug}/index.html`, text: html },
     { name: `${slug}/game.js`, text: project.code },
@@ -566,7 +566,7 @@ function selectTab(id) { const t = document.getElementById(id); if (t) t.click()
 /* ---------------- start ---------------- */
 (async function init() {
   let view = 'simple';
-  try { view = localStorage.getItem('playtinker.studio.view') || 'simple'; } catch (e) { /* ignore */ }
+  try { view = localStorage.getItem('vibebuildplay.studio.view') || 'simple'; } catch (e) { /* ignore */ }
   setView(view);
   try {
     const [t, s] = await Promise.all([

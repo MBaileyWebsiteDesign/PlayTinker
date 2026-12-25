@@ -1,8 +1,8 @@
 {
-  "name": "playtinker-concept-site",
+  "name": "vibe-build-play",
   "version": "0.1.0",
   "private": true,
-  "description": "PlayTinker concept website (working name). Play, Create, Master.",
+  "description": "Vibe Build Play website. Vibe it. Build it. Play it.",
   "main": "server.js",
   "type": "commonjs",
   "engines": { "node": ">=20" },

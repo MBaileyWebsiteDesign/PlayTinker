@@ -1,7 +1,8 @@
 // Projects are kept in this browser (localStorage) until accounts exist. Nothing is uploaded.
 import { uid } from './util.js';
 
-const KEY = 'playtinker.studio.v1';
+const KEY = 'vibebuildplay.studio.v1';
+const OLD_KEY = 'playtinker.studio.v1'; // the site's previous name: projects saved then still open
 const MAX_VERSIONS = 60;
 
 let data = { currentId: null, projects: {} };
@@ -9,7 +10,7 @@ let memoryOnly = false;
 
 export function load() {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
     if (raw) data = { currentId: null, projects: {}, ...JSON.parse(raw) };
   } catch (e) {
     memoryOnly = true;

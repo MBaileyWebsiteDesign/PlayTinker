@@ -1,4 +1,4 @@
-# Fly.io configuration for the PlayTinker STAGING site (deployed from the staging branch).
+# Fly.io configuration for the Vibe Build Play STAGING site (deployed from the staging branch).
 # Change "app" to a unique name the first time you run `fly launch --no-deploy`.
 app = "playtinker-concept-staging"
 primary_region = "lhr"   # London
