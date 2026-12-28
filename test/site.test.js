@@ -68,7 +68,7 @@ test('only the public address can be listed by search engines', async () => {
   const live = await ask('/', 'www.vibecodeplay.co.uk');
   assert.strictEqual(live.status, 200);
   assert.strictEqual(live.headers['x-robots-tag'], undefined);
-  assert.strictEqual((await ask('/', 'playtinker-concept-staging.fly.dev')).headers['x-robots-tag'], 'noindex');
+  assert.strictEqual((await ask('/', 'vibe-code-play-staging.fly.dev')).headers['x-robots-tag'], 'noindex');
 });
 
 test('every page has its own address, no unfilled placeholders and no old name', async () => {
