@@ -26,6 +26,23 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Create the Fly app if it doesn't exist yet
+        # Fly apps can't be renamed, so changing "app" in a fly file means making a new app.
+        # The new app goes in the same Fly organisation as the apps this token can already see.
+        run: |
+          set -euo pipefail
+          config=$([ "$GITHUB_REF_NAME" = main ] && echo fly.toml || echo fly.staging.toml)
+          app=$(sed -nE "s/^app = [\"']([^\"']+)[\"'].*/\1/p" "$config")
+          flyctl apps list --json > /tmp/apps.json
+          if jq -e --arg a "$app" 'any(.[]; .Name == $a)' /tmp/apps.json > /dev/null; then
+            echo "$app already exists"
+          else
+            org=$(jq -r '[.[] | select(.Name | test("^(vibe-code-play|playtinker-concept)"))][0].Organization.Slug // empty' /tmp/apps.json)
+            [ -n "$org" ] || { echo "::error::Could not work out which Fly organisation to use"; exit 1; }
+            flyctl apps create "$app" --org "$org"
+          fi
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       - name: Deploy staging
         if: github.ref_name == 'staging'
         run: flyctl deploy --remote-only --config fly.staging.toml

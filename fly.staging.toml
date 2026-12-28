@@ -1,6 +1,5 @@
 # Fly.io configuration for the Vibe Code Play STAGING site (deployed from the staging branch).
-# Change "app" to a unique name the first time you run `fly launch --no-deploy`.
-app = "playtinker-concept-staging"
+app = "vibe-code-play-staging"
 primary_region = "lhr"   # London
 
 [build]

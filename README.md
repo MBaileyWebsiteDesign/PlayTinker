@@ -2,7 +2,7 @@
 
 **Vibe it. Code it. Play it.** · [www.vibecodeplay.co.uk](https://www.vibecodeplay.co.uk)
 
-> Early preview, not a launched product. Previously called PlayTinker, then Vibe Build Play. The Fly apps and this repository keep the first name behind the scenes, because Fly apps can't be renamed.
+> Early preview, not a launched product. Previously called PlayTinker, then Vibe Build Play. The Fly apps were `playtinker-concept` and `playtinker-concept-staging` until 28 December 2026.
 
 A free place to **play** original browser games, **create** your own with AI as a helper, and **master** real software skills. It's designed with children in mind, especially for getting better at prompting, but it's open to any age.
 
@@ -52,8 +52,8 @@ Projects are saved in the browser (localStorage) only. Nothing is uploaded.
 Without a key, Pip runs in **practice mode**: it changes the Settings block, explains each section, helps with error messages and suggests tests. To let Pip write real code with Claude, set the key as a Fly secret (never in the code):
 
 ```bash
-fly secrets set ANTHROPIC_API_KEY=sk-ant-... --app playtinker-concept-staging
-fly secrets set ANTHROPIC_API_KEY=sk-ant-... --app playtinker-concept
+fly secrets set ANTHROPIC_API_KEY=sk-ant-... --app vibe-code-play-staging
+fly secrets set ANTHROPIC_API_KEY=sk-ant-... --app vibe-code-play
 ```
 
 Optional: `PIP_MODEL` (default `claude-sonnet-5-5`) and `PIP_RATE_LIMIT` (requests per 10 minutes per visitor, default 30). Messages that look like they contain personal information are never sent to the AI.
@@ -62,8 +62,8 @@ Optional: `PIP_MODEL` (default `claude-sonnet-5-5`) and `PIP_RATE_LIMIT` (reques
 
 | Branch | Purpose | Deploys to |
 |---|---|---|
-| `staging` | Work in progress. Test changes here first | Fly app `playtinker-concept-staging` (`fly.staging.toml`) |
-| `main` | Live site. Only merge from `staging` once checked | Fly app `playtinker-concept` (`fly.toml`) |
+| `staging` | Work in progress. Test changes here first | Fly app `vibe-code-play-staging` (`fly.staging.toml`) |
+| `main` | Live site. Only merge from `staging` once checked | Fly app `vibe-code-play` (`fly.toml`) |
 
 Workflow: branch from `staging`, open a pull request into `staging`, check the staging site, then open a pull request from `staging` into `main`.
 
@@ -73,19 +73,19 @@ The address is set by `SITE_HOST` in `server.js`. `vibecodeplay.co.uk` always fo
 
 1. Add both certificates, and create the DNS records each command prints:
    ```bash
-   fly certs add www.vibecodeplay.co.uk --app playtinker-concept
-   fly certs add vibecodeplay.co.uk --app playtinker-concept
+   fly certs add www.vibecodeplay.co.uk --app vibe-code-play
+   fly certs add vibecodeplay.co.uk --app vibe-code-play
    ```
-2. Check them with `fly certs check www.vibecodeplay.co.uk --app playtinker-concept`.
-3. Once the domain works, forward the old address by adding this under `[env]` in `fly.toml`: `REDIRECT_HOSTS = 'playtinker-concept.fly.dev'`. If you also own `vibebuildplay.co.uk`, add it and its `www` to the same comma-separated list (each needs its own certificate). Studio projects are saved per address, so export any made on the old one first.
+2. Check them with `fly certs check www.vibecodeplay.co.uk --app vibe-code-play`.
+3. Once the domain works, forward the old address by adding this under `[env]` in `fly.toml`: `REDIRECT_HOSTS = 'vibe-code-play.fly.dev'`. If you also own `vibebuildplay.co.uk`, add it and its `www` to the same comma-separated list (each needs its own certificate). Studio projects are saved per address, so export any made on the old one first.
 
 ### One-time Fly.io setup
 
 1. Install flyctl and sign in: `fly auth login`.
 2. Create both apps (names must be unique on Fly; if taken, change `app` in both toml files):
    ```bash
-   fly apps create playtinker-concept
-   fly apps create playtinker-concept-staging
+   fly apps create vibe-code-play
+   fly apps create vibe-code-play-staging
    ```
 3. Create a token that can deploy both apps and add it in GitHub (*Settings → Secrets and variables → Actions*) as `FLY_API_TOKEN`:
    ```bash
