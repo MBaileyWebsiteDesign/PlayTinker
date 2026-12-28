@@ -5,7 +5,7 @@
     "blurb": "Jump the logs, munch the apples. How far can you go?",
     "controls": "Space or tap to jump",
     "image": "/img/island.webp",
-    "madeBy": "Vibe Build Play team (example game)",
+    "madeBy": "Vibe Code Play team (example game)",
     "visibility": "Public, approved",
     "params": [
       { "key": "gravity", "label": "Gravity", "min": 0.2, "max": 1.6, "step": 0.1, "value": 0.7, "hint": "Lower = floaty moon jumps" },
@@ -27,7 +27,7 @@
     "blurb": "Catch the falling stars and dodge the space rocks.",
     "controls": "Arrow keys, or drag",
     "image": "/img/academy.webp",
-    "madeBy": "Vibe Build Play team (example game)",
+    "madeBy": "Vibe Code Play team (example game)",
     "visibility": "Public, approved",
     "params": [
       { "key": "fall", "label": "Fall speed", "min": 1, "max": 8, "step": 0.5, "value": 3, "hint": "How fast things drop" },
@@ -49,7 +49,7 @@
     "blurb": "Fit every coloured piece into the tray until no bubble is left. Based on a real pop-it puzzle.",
     "controls": "Drag pieces · tap to rotate · R rotates, F flips",
     "image": "/img/pop-block-puzzle.webp",
-    "madeBy": "Vibe Build Play team (example game)",
+    "madeBy": "Vibe Code Play team (example game)",
     "visibility": "Public, approved",
     "aspect": "3 / 5",
     "params": [
@@ -77,7 +77,7 @@
     "blurb": "Munch leaves, grow longer and turn into a butterfly. Just don't bump into yourself!",
     "controls": "Arrow keys, or swipe",
     "image": "/img/caterpillar-crunch.webp",
-    "madeBy": "Vibe Build Play team (example game)",
+    "madeBy": "Vibe Code Play team (example game)",
     "visibility": "Public, approved",
     "params": [
       {"key": "speed", "label": "Speed", "min": 2, "max": 14, "step": 1, "value": 6, "hint": "Squares moved every second. Lower = calmer"},
@@ -101,7 +101,7 @@
     "blurb": "Deliver parcels to the moon. Fire your engine, save your fuel and land gently.",
     "controls": "Up or Space for engine, left and right to steer · or hold the screen",
     "image": "/img/moon-post.webp",
-    "madeBy": "Vibe Build Play team (example game)",
+    "madeBy": "Vibe Code Play team (example game)",
     "visibility": "Public, approved",
     "params": [
       {"key": "gravity", "label": "Gravity", "min": 1, "max": 7, "step": 0.5, "value": 3, "hint": "How hard the moon pulls you down"},
@@ -125,7 +125,7 @@
     "blurb": "Race round the rainy park. Dodge the puddles, hit the boost arrows and beat your rivals.",
     "controls": "Left and right arrows to steer, down to brake · or hold the left or right of the screen",
     "image": "/img/puddle-rally.webp",
-    "madeBy": "Vibe Build Play team (example game)",
+    "madeBy": "Vibe Code Play team (example game)",
     "visibility": "Public, approved",
     "params": [
       {"key": "speed", "label": "Top speed", "min": 100, "max": 320, "step": 10, "value": 180, "hint": "Lower = easier to steer"},
@@ -143,6 +143,37 @@
       ["Section 8 · No shortcuts", "The game only looks at road points near your last one. Cutting across the grass doesn't count, so everyone has to go all the way round."],
       ["Section 9 · Keeping it close", "<code>catchUp</code> makes rivals ahead ease off and rivals behind try harder. Many racing games do this, called rubber banding. Do you think it is fair?"],
       ["Section 11 · Fair on every screen", "Some screens refresh twice as fast as others. The loop measures real time, so the race is the same speed on all of them."]
+    ]
+  },
+  {
+    "id": "enchanted-forest",
+    "title": "The Enchanted Forest",
+    "namedTitle": "{name}'s Enchanted Forest",
+    "blurb": "Roll the dice, collect Sweeties, decorate the Christmas tree and find the hidden crown.",
+    "controls": "Press Roll Dice, then tap or drag to decorate",
+    "image": "/img/enchanted-forest.webp",
+    "madeBy": "Vibe Code Play team (example game)",
+    "visibility": "Public, approved",
+    "aspect": "3 / 4",
+    "minHeight": 620,
+    "params": [
+      {"key": "dice", "label": "Biggest dice number", "min": 2, "max": 6, "step": 1, "value": 6, "hint": "Smaller = shorter hops and a longer game"},
+      {"key": "speed", "label": "Game speed", "min": 0.5, "max": 3, "step": 0.5, "value": 1, "hint": "2 = everything moves twice as fast"},
+      {"key": "needed", "label": "Sweeties for a magical dress", "min": 2, "max": 8, "step": 1, "value": 5, "hint": "How many the fairy must find before she can choose"},
+      {"key": "sweets", "label": "Sweeties on the path", "min": 8, "max": 16, "step": 1, "value": 16, "hint": "Fewer = harder to find"},
+      {"key": "santa", "label": "Father Christmas chance (%)", "min": 0, "max": 100, "step": 5, "value": 15, "hint": "Checked after every roll. 0 = he stays at home. He visits up to 4 times a game"},
+      {"key": "gift", "label": "Extra rolls in his present", "min": 1, "max": 10, "step": 1, "value": 5, "hint": "Golden rolls to use whenever you like"},
+      {"key": "crown", "label": "Finding the crown", "type": "select", "value": "helpful", "options": [["easy", "Easy: hop over it and you find it"], ["helpful", "Helpful: easy after one trip round"], ["exact", "Tricky: you must stop right on it"]], "hint": "One rule changes how long the game lasts"},
+      {"key": "dress", "label": "The fairy's first dress", "type": "select", "value": "starter", "options": [["starter", "White"], ["pink", "Pink"], ["purple", "Purple"], ["blue", "Blue"], ["green", "Green"], ["gold", "Gold"]], "hint": "What she wears until she earns a new one"},
+      {"key": "glow", "label": "Firefly colour", "type": "color", "value": "#ffe25c", "hint": "Make the forest yours"}
+    ],
+    "explain": [
+      ["Section 2 · The path is a list", "Every stepping stone is a pair of numbers: how far across and how far down. To hop, the fairy just moves to the next pair in <code>path</code>."],
+      ["Section 3 · Hiding the crown", "<code>crownSpaces()</code> lists every fair hiding place, then <code>newGame()</code> picks one at random. It never hides under a Sweetie, at the shop or too close to the start."],
+      ["Section 5 · Will he visit?", "<code>rng() &lt; cfg.santaProbability</code> picks a random number from 0 to 1. With 0.15, that is true about 15 times in every 100 rolls."],
+      ["Section 6 · Staying on the tree", "The tree is a triangle, so <code>keepOnTree()</code> allows more room near the bottom than the top. Drop a bauble too far out and it slides back onto a branch."],
+      ["Section 10 · Rules first, pictures second", "The rules change one object called <code>state</code>. Then <code>render()</code> makes the screen match it. Keeping these two jobs apart makes bugs much easier to find."],
+      ["Section 16 · Waiting your turn", "<code>await</code> means \"finish this before going on\". That is how the dice stops before the fairy hops, and she lands before anything else happens."]
     ]
   }
 ]

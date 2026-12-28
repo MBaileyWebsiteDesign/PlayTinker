@@ -4,8 +4,8 @@
 
 | Decision | Detail |
 |---|---|
-| Name | **Vibe Build Play** (renamed from PlayTinker, 25 December 2026) |
-| Domain | **www.vibebuildplay.co.uk**. The bare domain forwards to www |
+| Name | **Vibe Code Play** (renamed 28 December 2026; before that Vibe Build Play, and PlayTinker) |
+| Domain | **www.vibecodeplay.co.uk**. The bare domain forwards to www |
 | Business model | **Free for everyone.** No adverts, no selling data |
 | Audience | **No minimum or maximum age.** Designed with children in mind, focused on better prompting; anyone can use it |
 | Images | **ChatGPT** for image creation (team-side) |
@@ -43,7 +43,7 @@ Studio page (/studio) ──postMessage──► /sandbox/run  (visible preview)
 - **Loop guard:** every `for`/`while`/`do` body gets a check (line numbers unchanged). A loop that blocks for 1.5s is stopped with an error pointing at its line, instead of freezing the page.
 - **Authorship:** a line diff after every change records who wrote each line (starter, Pip, you), shown in the editor and kept with every version.
 - **Pip's contract:** Claude returns JSON `{reply, code, summary, explain[], testIdeas[]}`; the server validates it and falls back to practice mode on any failure.
-- **Before real users:** serve the runner from a separate domain (e.g. `vibebuildplay-games.co.uk`) so user code never shares a site with accounts.
+- **Before real users:** serve the runner from a separate domain (e.g. `vibecodeplay-games.co.uk`) so user code never shares a site with accounts.
 
 ## The check record (the key design decision)
 
@@ -72,7 +72,7 @@ Review is recommended automatically when: any answer is too short to judge confi
 
 1. **AI gateway:** add `lib/ai-gateway.js`, which calls the Claude API server-side with `ANTHROPIC_API_KEY` stored as a Fly secret (`fly secrets set ANTHROPIC_API_KEY=...`). Ask Claude for JSON matching the schema above, then validate it. Keep the rule-based checker as a fallback.
 2. **PII filter before every AI call** (already exists in `lib/checks.js` as `piiFindings`). Extend it.
-3. **Accounts:** parent-created child accounts (managed auth plus Fly Postgres), so public sharing approval can be real.
+3. **Accounts:** parent-created child accounts (managed auth plus Fly Postgres), so public sharing approval can be real. Games that star the player get the name from `playerName()` in `public/js/play.js`; point it at the logged-in child's display name.
 4. **Creator Studio:** first version done (v0.2). Next: move the runner to a **separate domain**, store projects and versions server-side with accounts, and send projects straight to GitHub with parent permission.
 5. **Moderation queue** for games that a parent has approved for public view.
 6. **Privacy:** DPIA, UK GDPR and ICO Children's Code review, and legal and safeguarding advice before any real user data.

@@ -12,6 +12,12 @@
         <iframe id="game-frame" sandbox="allow-scripts" title="Game" loading="lazy"></iframe>
       </div>
       <p class="small" style="margin-top:10px"><b id="studio-title"></b> · <span id="studio-controls"></span> · Click the game first so it hears your keys.</p>
+      <form id="player-form" class="player-form" hidden>
+        <label for="player-name">Who's playing?</label>
+        <input id="player-name" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your first name or nickname">
+        <button class="btn btn-lilac btn-sm" type="submit">Star in the game</button>
+        <span class="small">Kept in this browser only. Never sent to us.</span>
+      </form>
     </div>
     <div>
       <div class="tabs" role="tablist" aria-label="Game tools">
@@ -32,6 +38,9 @@
         <h3>Remix it</h3>
         <p class="small">Change the settings and press <b>Try my remix</b>. Each slider changes one number in the code.</p>
         <form id="remix-form"></form>
+        <h4 class="remix-code-title">Your changes in the code</h4>
+        <pre class="code" id="remix-code"></pre>
+        <p class="small">These lines are highlighted in the full code too: open <b>Inspect</b>, then <b>See the full code</b>.</p>
         <p id="remix-note" class="small" hidden style="margin-top:12px">Look at the web address of the game: your settings are in it. In the Creator Studio you could save this remix as your own project.</p>
       </div>
     </div>
