@@ -1,5 +1,5 @@
 /**
- * Vibe Build Play website (www.vibebuildplay.co.uk).
+ * Vibe Code Play website (www.vibecodeplay.co.uk).
  *
  * A deliberately small Express app:
  *  - wraps each page in /pages with a shared layout
@@ -20,20 +20,20 @@ const app = express();
 const PORT = process.env.PORT || 8080;
 const PAGES_DIR = path.join(__dirname, 'pages');
 // The public address, used for canonical links, sharing previews and the sitemap.
-const SITE_HOST = 'www.vibebuildplay.co.uk';
+const SITE_HOST = 'www.vibecodeplay.co.uk';
 const SITE_URL = `https://${SITE_HOST}`;
 // Old addresses that should forward to SITE_HOST, e.g. "playtinker-concept.fly.dev".
 // Only set REDIRECT_HOSTS once the domain is confirmed working, or those visitors get stranded.
-const REDIRECT_HOSTS = new Set(['vibebuildplay.co.uk',
+const REDIRECT_HOSTS = new Set(['vibecodeplay.co.uk',
   ...String(process.env.REDIRECT_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean)]);
 REDIRECT_HOSTS.delete(SITE_HOST); // never redirect the site to itself
 const layout = fs.readFileSync(path.join(__dirname, 'layout.html'), 'utf8');
 
-const DESCRIPTION = 'A free place to turn your ideas into browser games. Describe it, build it step by step with AI as your helper, then play it. No adverts, any age.';
+const DESCRIPTION = 'A free place to turn your ideas into browser games. Describe it, code it step by step with AI as your helper, then play it. No adverts, any age.';
 
 // Page registry: slug -> metadata. Order drives the main navigation.
 const PAGES = {
-  '':               { file: 'home',     title: 'Vibe it. Build it. Play it.', nav: null },
+  '':               { file: 'home',     title: 'Vibe it. Code it. Play it.', nav: null },
   'play':           { file: 'play',     title: 'Play',                    nav: 'Play',
                       description: 'Play free, original browser games with no adverts. Look inside each one to see how it works, then remix it.' },
   'create':         { file: 'create',   title: 'Create',                  nav: 'Create',
@@ -43,13 +43,13 @@ const PAGES = {
   'academy':        { file: 'academy',  title: 'Academy',                 nav: 'Academy',
                       description: 'Seven levels of real software-making skills, from first ideas to releasing a finished game.' },
   'build-your-own': { file: 'build',    title: 'Build your own',          nav: 'Build your own',
-                      description: 'The tools behind Vibe Build Play: ChatGPT, Claude, GitHub and Fly.io, and how to use them for your own projects.' },
+                      description: 'The tools behind Vibe Code Play: ChatGPT, Claude, GitHub and Fly.io, and how to use them for your own projects.' },
   'parents':        { file: 'parents',  title: 'Parents & Educators',     nav: 'Parents & Educators',
-                      description: 'How Vibe Build Play works for families and schools: free, no adverts, and private by default.' },
+                      description: 'How Vibe Code Play works for families and schools: free, no adverts, and private by default.' },
   'safety':         { file: 'safety',   title: 'Privacy & Safety',        nav: 'Privacy & Safety',
                       description: 'Our privacy and safety commitments, and how we use AI honestly.' },
   'about':          { file: 'about',    title: 'About',                   nav: 'About',
-                      description: 'Why Vibe Build Play exists, where we are now and how to help.' },
+                      description: 'Why Vibe Code Play exists, where we are now and how to help.' },
 };
 
 // One public address: forward the bare domain (and any listed old addresses) to www.
@@ -190,6 +190,6 @@ app.use((req, res) => res.status(404).type('html').send(
 ));
 
 if (require.main === module) {
-  app.listen(PORT, '0.0.0.0', () => console.log(`Vibe Build Play running on http://localhost:${PORT}`));
+  app.listen(PORT, '0.0.0.0', () => console.log(`Vibe Code Play running on http://localhost:${PORT}`));
 }
 module.exports = app;

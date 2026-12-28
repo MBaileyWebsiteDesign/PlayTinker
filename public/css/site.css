@@ -1,4 +1,4 @@
-/* Vibe Build Play design system */
+/* Vibe Code Play design system */
 @font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(/fonts/fredoka-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(/fonts/fredoka-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(/fonts/fredoka-latin-700-normal.woff2) format('woff2')}
@@ -45,10 +45,10 @@ code,pre,.mono{font-family:var(--mono)}
 .brand img{border-radius:14px;background:var(--mint)}
 .wordmark{white-space:nowrap;letter-spacing:-.01em}
 /* Brand colours: one per word. The darker set is for light backgrounds. */
-.w-vibe{color:#5B47D6}.w-build{color:var(--orange-dark)}.w-play{color:var(--teal-dark)}
-.site-footer .w-vibe{color:#B9ADFF}.site-footer .w-build{color:var(--orange)}.site-footer .w-play{color:#5FD6CC}
-.p-vibe{background:var(--lilac)}.p-build{background:var(--orange)}.p-play{background:var(--teal)}
-.band .p-vibe,.band .p-vibe h3{color:#1B1340}.band .p-build,.band .p-build h3{color:#3A1D05}.band .p-play,.band .p-play h3{color:#06302C}
+.w-vibe{color:#5B47D6}.w-code{color:var(--orange-dark)}.w-play{color:var(--teal-dark)}
+.site-footer .w-vibe{color:#B9ADFF}.site-footer .w-code{color:var(--orange)}.site-footer .w-play{color:#5FD6CC}
+.p-vibe{background:var(--lilac)}.p-code{background:var(--orange)}.p-play{background:var(--teal)}
+.band .p-vibe,.band .p-vibe h3{color:#1B1340}.band .p-code,.band .p-code h3{color:#3A1D05}.band .p-play,.band .p-play h3{color:#06302C}
 .main-nav{display:flex;flex-wrap:wrap;gap:4px}
 .main-nav a{padding:10px 14px;border-radius:12px;text-decoration:none;color:var(--midnight);font-weight:800;font-size:.97rem}
 .main-nav a:hover{background:var(--mint-soft)}

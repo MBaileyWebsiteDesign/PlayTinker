@@ -14,7 +14,7 @@ for (const p of ['/', '/play', '/create', '/studio', '/academy', '/build-your-ow
     const res = await fetch(base + p);
     assert.strictEqual(res.status, 200);
     assert.match(res.headers.get('content-security-policy'), /default-src 'self'/);
-    assert.match(await res.text(), /Vibe Build Play/);
+    assert.match(await res.text(), /Vibe Code Play/);
   });
 }
 
@@ -58,27 +58,27 @@ const ask = (path, host, method = 'GET') => new Promise((resolve, reject) => {
 });
 
 test('the bare domain forwards to www and keeps the path', async () => {
-  const r = await ask('/play?x=1', 'vibebuildplay.co.uk');
+  const r = await ask('/play?x=1', 'vibecodeplay.co.uk');
   assert.strictEqual(r.status, 301);
-  assert.strictEqual(r.headers.location, 'https://www.vibebuildplay.co.uk/play?x=1');
-  assert.strictEqual((await ask('/healthz', 'vibebuildplay.co.uk')).status, 200);
+  assert.strictEqual(r.headers.location, 'https://www.vibecodeplay.co.uk/play?x=1');
+  assert.strictEqual((await ask('/healthz', 'vibecodeplay.co.uk')).status, 200);
 });
 
 test('only the public address can be listed by search engines', async () => {
-  const live = await ask('/', 'www.vibebuildplay.co.uk');
+  const live = await ask('/', 'www.vibecodeplay.co.uk');
   assert.strictEqual(live.status, 200);
   assert.strictEqual(live.headers['x-robots-tag'], undefined);
   assert.strictEqual((await ask('/', 'playtinker-concept-staging.fly.dev')).headers['x-robots-tag'], 'noindex');
 });
 
 test('every page has its own address, no unfilled placeholders and no old name', async () => {
-  const map = (await ask('/sitemap.xml', 'www.vibebuildplay.co.uk')).body;
+  const map = (await ask('/sitemap.xml', 'www.vibecodeplay.co.uk')).body;
   const urls = [...map.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
   assert.strictEqual(urls.length, 9);
   for (const u of urls) {
-    const { body, status } = await ask(new URL(u).pathname, 'www.vibebuildplay.co.uk');
+    const { body, status } = await ask(new URL(u).pathname, 'www.vibecodeplay.co.uk');
     assert.strictEqual(status, 200);
     assert.ok(body.includes(`<link rel="canonical" href="${u}">`), u);
-    assert.doesNotMatch(body, /\{\{|playtinker/i);
+    assert.doesNotMatch(body, /\{\{|playtinker|vibe ?build ?play/i);
   }
 });

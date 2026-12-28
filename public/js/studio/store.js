@@ -1,8 +1,9 @@
 // Projects are kept in this browser (localStorage) until accounts exist. Nothing is uploaded.
 import { uid } from './util.js';
 
-const KEY = 'vibebuildplay.studio.v1';
-const OLD_KEY = 'playtinker.studio.v1'; // the site's previous name: projects saved then still open
+const KEY = 'vibecodeplay.studio.v1';
+// The site's earlier names, newest first: projects saved under them still open
+const OLD_KEYS = ['vibebuildplay.studio.v1', 'playtinker.studio.v1'];
 const MAX_VERSIONS = 60;
 
 let data = { currentId: null, projects: {} };
@@ -10,7 +11,7 @@ let memoryOnly = false;
 
 export function load() {
   try {
-    const raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
+    const raw = [KEY, ...OLD_KEYS].map((k) => localStorage.getItem(k)).find(Boolean);
     if (raw) data = { currentId: null, projects: {}, ...JSON.parse(raw) };
   } catch (e) {
     memoryOnly = true;

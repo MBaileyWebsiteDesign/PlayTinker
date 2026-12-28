@@ -1,8 +1,8 @@
 {
-  "name": "vibe-build-play",
+  "name": "vibe-code-play",
   "version": "0.1.0",
   "private": true,
-  "description": "Vibe Build Play website. Vibe it. Build it. Play it.",
+  "description": "Vibe Code Play website. Vibe it. Code it. Play it.",
   "main": "server.js",
   "type": "commonjs",
   "engines": { "node": ">=20" },

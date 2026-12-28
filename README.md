@@ -1,8 +1,8 @@
-# Vibe Build Play
+# Vibe Code Play
 
-**Vibe it. Build it. Play it.** · [www.vibebuildplay.co.uk](https://www.vibebuildplay.co.uk)
+**Vibe it. Code it. Play it.** · [www.vibecodeplay.co.uk](https://www.vibecodeplay.co.uk)
 
-> Early preview, not a launched product. Previously called PlayTinker. The Fly apps and this repository keep the old name behind the scenes, because Fly apps can't be renamed.
+> Early preview, not a launched product. Previously called PlayTinker, then Vibe Build Play. The Fly apps and this repository keep the first name behind the scenes, because Fly apps can't be renamed.
 
 A free place to **play** original browser games, **create** your own with AI as a helper, and **master** real software skills. It's designed with children in mind, especially for getting better at prompting, but it's open to any age.
 
@@ -12,7 +12,7 @@ A free place to **play** original browser games, **create** your own with AI as 
 
 | Page | What it shows |
 |---|---|
-| `/` | Vision, the three steps (Vibe, Build, Play), Creator's Check, promises |
+| `/` | Vision, the three steps (Vibe, Code, Play), Creator's Check, promises |
 | `/play` | Game library with six working games (Hedgehog Hop, Star Catcher, Pop Block Puzzle, Caterpillar Crunch, Moon Post, Puddle Rally). Each has **Play**, **Inspect** (real code and explanations) and **Remix** (change settings live) |
 | `/create` | How creating works, plus a working **Prompt Builder** demo with an explained check report |
 | `/studio` | The **Creator Studio**: make and test a real game (see below) |
@@ -69,15 +69,15 @@ Workflow: branch from `staging`, open a pull request into `staging`, check the s
 
 ### Domain
 
-The address is set by `SITE_HOST` in `server.js`. `vibebuildplay.co.uk` always forwards to `www.vibebuildplay.co.uk`. Any other host (staging, `fly.dev`) sends `X-Robots-Tag: noindex`.
+The address is set by `SITE_HOST` in `server.js`. `vibecodeplay.co.uk` always forwards to `www.vibecodeplay.co.uk`. Any other host (staging, `fly.dev`) sends `X-Robots-Tag: noindex`.
 
 1. Add both certificates, and create the DNS records each command prints:
    ```bash
-   fly certs add www.vibebuildplay.co.uk --app playtinker-concept
-   fly certs add vibebuildplay.co.uk --app playtinker-concept
+   fly certs add www.vibecodeplay.co.uk --app playtinker-concept
+   fly certs add vibecodeplay.co.uk --app playtinker-concept
    ```
-2. Check them with `fly certs check www.vibebuildplay.co.uk --app playtinker-concept`.
-3. Once the domain works, forward the old address by adding this under `[env]` in `fly.toml`: `REDIRECT_HOSTS = 'playtinker-concept.fly.dev'`. Studio projects are saved per address, so export any made on the old one first.
+2. Check them with `fly certs check www.vibecodeplay.co.uk --app playtinker-concept`.
+3. Once the domain works, forward the old address by adding this under `[env]` in `fly.toml`: `REDIRECT_HOSTS = 'playtinker-concept.fly.dev'`. If you also own `vibebuildplay.co.uk`, add it and its `www` to the same comma-separated list (each needs its own certificate). Studio projects are saved per address, so export any made on the old one first.
 
 ### One-time Fly.io setup
 
