@@ -20,8 +20,11 @@ for (const g of games) {
     new vm.Script(fs.readFileSync(path.join(GAMES, g.id, 'game.js'), 'utf8'));
     // The site's security policy blocks inline scripts, so the page must load game.js instead.
     assert.doesNotMatch(fs.readFileSync(path.join(GAMES, g.id, 'index.html'), 'utf8'), /<script>/);
+    const code = fs.readFileSync(path.join(GAMES, g.id, 'game.js'), 'utf8').split('\n').filter((l) => !/^\s*\/\//.test(l));
     for (const p of g.params) {
       assert.ok(p.key && p.label && p.hint, JSON.stringify(p));
+      // Remix shows the line of code each setting changes, so that line must exist.
+      assert.ok(code.some((l) => l.includes(`'${p.key}'`)), `${p.key} is not read in game.js`);
       if (p.type === 'select') assert.ok(p.options.some(([v]) => v === p.value), p.key);
       else if (p.type !== 'color') assert.ok(p.value >= p.min && p.value <= p.max, p.key);
     }
@@ -166,4 +169,47 @@ test('puddle-rally: races finish on both tracks, and laps cannot be skipped', ()
   const before = run('me.along');
   run('{ const p = road[wrap(me.i + N / 2)]; me.x = p.x; me.y = p.y; me.vx = me.vy = 0; } update(1 / 60)');
   assert.ok(Math.abs(run('me.along') - before) <= 65);
+});
+
+// ---- The Enchanted Forest: play whole games using only its rules (sections 1 to 6) ----
+function loadForest(query = '') {
+  const src = fs.readFileSync(path.join(GAMES, 'enchanted-forest', 'game.js'), 'utf8');
+  const world = { location: { search: query }, URLSearchParams };
+  vm.createContext(world);
+  vm.runInContext(src.slice(0, src.indexOf('// ---- 7.')) + `
+    function playForest() {
+      const st = newGame(cfg, Math.random);
+      const hidden = st.crown;
+      while (st.status !== 'won' && st.rolls < 20000) {
+        land(cfg, st, planMove(cfg, st, rollDie(cfg, Math.random)), Math.random);
+        if (st.status === 'choosing-dress') chooseDress(cfg, st, 'pink');
+      }
+      return { won: st.status === 'won', fair: st.position === hidden && !cfg.sweetieSpaces.includes(hidden) && !cfg.shopSpaces.includes(hidden), rolls: st.rolls, dress: st.dress, found: st.collected.length, visits: st.santaVisits, extra: st.extraRolls };
+    }`, world);
+  return (code) => vm.runInContext(code, world);
+}
+test('enchanted-forest: every game can be won, at the lowest and highest of every setting and with silly values', () => {
+  const g = games.find((x) => x.id === 'enchanted-forest');
+  const queries = ['', '?' + g.params.map((p) => `${p.key}=banana`).join('&'), '?' + g.params.map((p) => `${p.key}=-99999`).join('&'), '?dice=2&crown=exact&sweets=8&needed=8'];
+  for (const p of g.params) for (const v of p.options ? p.options.map((o) => o[0]) : p.type === 'color' ? ['#ff0000'] : [p.min, p.max]) queries.push(`?${p.key}=${v}`);
+  for (const q of queries) {
+    const run = loadForest(q);
+    for (let i = 0; i < 100; i++) { const r = run('playForest()'); assert.ok(r.won && r.fair, `${q} ${JSON.stringify(r)}`); }
+  }
+});
+test('enchanted-forest: normal settings match the Remix sliders, and the sliders really change the rules', () => {
+  const g = games.find((x) => x.id === 'enchanted-forest');
+  const names = { dice: 'DICE', speed: 'SPEED', needed: 'NEEDED', sweets: 'SWEETS', santa: 'SANTA * 100', gift: 'GIFT', crown: 'CROWN', dress: 'DRESS', glow: 'GLOW' };
+  for (const p of g.params) assert.strictEqual(loadForest()(names[p.key]), p.value, p.key);
+  const many = (q) => { const run = loadForest(q); return Array.from({ length: 300 }, () => run('playForest()')); };
+  const rolls = (q) => many(q).reduce((t, r) => t + r.rolls, 0);
+  assert.ok(rolls('?crown=easy') < rolls('?crown=helpful') && rolls('?crown=helpful') < rolls('?crown=exact'));
+  assert.ok(many('?santa=0').every((r) => r.visits === 0));
+  assert.ok(many('?santa=100&gift=3').every((r) => r.extra === r.visits * 3 && r.visits <= 4));
+  assert.ok(many('?needed=2&crown=exact').every((r) => (r.found >= 2) === (r.dress === 'pink')));
+  assert.strictEqual(loadForest('?sweets=8')('new Set(cfg.sweetieSpaces).size'), 8);
+});
+test('enchanted-forest: no child\'s name is built in, and the player\'s name is never put where the server can see it', () => {
+  for (const f of ['index.html', 'game.js', 'styles.css']) assert.doesNotMatch(fs.readFileSync(path.join(GAMES, 'enchanted-forest', f), 'utf8'), /Emily|Smartie/i, f);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'play.js'), 'utf8'), /'#name=' \+ encodeURIComponent\(player\)/);
 });

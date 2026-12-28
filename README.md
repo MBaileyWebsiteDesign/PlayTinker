@@ -13,7 +13,7 @@ A free place to **play** original browser games, **create** your own with AI as 
 | Page | What it shows |
 |---|---|
 | `/` | Vision, the three steps (Vibe, Code, Play), Creator's Check, promises |
-| `/play` | Game library with six working games (Hedgehog Hop, Star Catcher, Pop Block Puzzle, Caterpillar Crunch, Moon Post, Puddle Rally). Each has **Play**, **Inspect** (real code and explanations) and **Remix** (change settings live) |
+| `/play` | Game library with seven working games (Hedgehog Hop, Star Catcher, Pop Block Puzzle, Caterpillar Crunch, Moon Post, Puddle Rally, The Enchanted Forest). Each has **Play**, **Inspect** (real code and explanations) and **Remix** (change settings and see the lines of code they change) |
 | `/create` | How creating works, plus a working **Prompt Builder** demo with an explained check report |
 | `/studio` | The **Creator Studio**: make and test a real game (see below) |
 | `/academy` | The seven levels, XP, and a working **Creator's Check** demo |
@@ -27,7 +27,7 @@ A free place to **play** original browser games, **create** your own with AI as 
 ```bash
 npm install
 npm run dev        # http://localhost:8080 (auto-reloads)
-npm test           # 35 tests using Node's built-in test runner
+npm test           # Node's built-in test runner
 ```
 
 Requires Node 20 or later. No AI keys or database are needed for the concept.
@@ -137,5 +137,9 @@ Each game lives in `public/games/<id>/` as `index.html` plus `game.js` (the site
 - `params`: the **Remix** settings. Each one is added to the game's web address (`?key=value`) and the game reads it with `URLSearchParams`. Types: number slider (`min`, `max`, `step`), `"type": "color"`, or `"type": "select"` with `options` as `[value, label]` pairs.
 - `explain`: the **Inspect** notes, matched to numbered `// ---- N. ... ----` sections in `game.js`.
 - `aspect` (optional): the frame shape, e.g. `"3 / 5"` for a tall puzzle. Default is 16 / 10.
+- `namedTitle` (optional): for games that star the player, e.g. `"{name}'s Enchanted Forest"`. The Play page then asks **Who's playing?** and passes the name after the `#` in the game's address (`#name=Lily`), so it never reaches the server. When accounts arrive, change `playerName()` in `public/js/play.js` to return the logged-in player.
+- `minHeight` (optional): the smallest frame height in pixels, for games with buttons that need room on a phone.
+
+Read each setting on its own line of `game.js` with its key in single quotes, e.g. `num('speed', 6, 2, 14)`. The Remix panel finds that line to show players **Your changes in the code**.
 
 `test/games.test.js` checks every listed game's files and settings. Pop Block Puzzle also has tests that its 15 photo pieces fill 7×8 exactly and that `generate()` always makes a solvable puzzle for every level size, difficulty and remix piece range.
