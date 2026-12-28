@@ -72,7 +72,7 @@ Review is recommended automatically when: any answer is too short to judge confi
 
 1. **AI gateway:** add `lib/ai-gateway.js`, which calls the Claude API server-side with `ANTHROPIC_API_KEY` stored as a Fly secret (`fly secrets set ANTHROPIC_API_KEY=...`). Ask Claude for JSON matching the schema above, then validate it. Keep the rule-based checker as a fallback.
 2. **PII filter before every AI call** (already exists in `lib/checks.js` as `piiFindings`). Extend it.
-3. **Accounts:** parent-created child accounts (managed auth plus Fly Postgres), so public sharing approval can be real.
+3. **Accounts:** parent-created child accounts (managed auth plus Fly Postgres), so public sharing approval can be real. Games that star the player get the name from `playerName()` in `public/js/play.js`; point it at the logged-in child's display name.
 4. **Creator Studio:** first version done (v0.2). Next: move the runner to a **separate domain**, store projects and versions server-side with accounts, and send projects straight to GitHub with parent permission.
 5. **Moderation queue** for games that a parent has approved for public view.
 6. **Privacy:** DPIA, UK GDPR and ICO Children's Code review, and legal and safeguarding advice before any real user data.
