@@ -105,6 +105,7 @@ server.js            Express server: layout, security headers, demo API
 layout.html          Shared header/footer
 pages/               One HTML fragment per page
 lib/checks.js        Prompt Builder and Creator's Check logic (explainable output)
+lib/prompt-reader.js Works out the game type, features and gaps in a prompt
 lib/pip.js           Pip: Claude gateway (when ANTHROPIC_API_KEY is set) + PII filter + rate limit
 lib/pip-demo.js      Pip practice mode (rule-based, same response shape)
 lib/game-check.js    Automatic game checks for the Studio

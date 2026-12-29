@@ -169,16 +169,19 @@ input:focus,textarea:focus{border-color:var(--teal);outline:none}
 .report{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-top:18px}
 .report[hidden]{display:none}
 .score{display:flex;align-items:center;gap:16px;margin-bottom:14px}
-.score .ring{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-weight:700;font-size:1.5rem;color:var(--midnight);background:conic-gradient(var(--teal) calc(var(--p)*1%),#E6ECF2 0)}
+.score .ring{flex:none;width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-weight:700;font-size:1.5rem;color:var(--midnight);background:conic-gradient(var(--teal) calc(var(--p)*1%),#E6ECF2 0)}
 .score .ring span{background:#fff;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .crit{display:grid;gap:10px;list-style:none;padding:0;margin:0 0 14px}
 .crit li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:14px;background:#F6F8FB}
 .crit .st{font-family:var(--head);font-weight:600;font-size:.85rem;padding:3px 10px;border-radius:8px;white-space:nowrap}
 .st.pass{background:#D6F2EA;color:#0B5A53} .st.work{background:#FFE6CF;color:#8A3E07} .st.missing{background:#F1E4FA;color:#5B2A86}
+@media (max-width:560px){.crit li{grid-template-columns:minmax(0,1fr);gap:6px;justify-items:start}}
 .crit b{display:block}
 .crit p{margin:2px 0 0;font-size:.93rem;color:var(--muted)}
 .review{padding:12px 16px;border-radius:14px;font-weight:700;margin-bottom:12px}
 .review.yes{background:#FFF0E2;color:#7A3A08} .review.no{background:var(--mint-soft);color:#0B5A53}
+.report mark{background:#FFE6CF;color:#7A3A08;border-radius:6px;padding:1px 5px}
+.ask{margin:0 0 14px}.ask h4{margin:0 0 6px;font-size:1.1rem}.ask ul{margin:0;padding-left:20px}.ask li{margin:4px 0}
 details.json summary{cursor:pointer;font-weight:800;padding:8px 0}
 details.json pre{background:var(--midnight);color:#D6F5EF;padding:14px;border-radius:14px;overflow:auto;font-size:.8rem;max-height:360px}
 
