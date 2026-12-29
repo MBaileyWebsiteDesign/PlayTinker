@@ -1,11 +1,11 @@
 # Fly.io configuration for the Vibe Code Play LIVE site (deployed from the main branch).
-# Staging uses fly.staging.toml (app playtinker-concept-staging).
+# Staging uses fly.staging.toml (app vibe-code-play-staging).
 #
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
 
-# Fly apps can't be renamed, so this keeps the site's old name. Visitors use www.vibecodeplay.co.uk.
-app = 'playtinker-concept'
+# Visitors use www.vibecodeplay.co.uk. Fly apps can't be renamed: a new name here makes a new app.
+app = 'vibe-code-play'
 primary_region = 'lhr'
 
 [build]

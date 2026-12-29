@@ -22,7 +22,7 @@ const PAGES_DIR = path.join(__dirname, 'pages');
 // The public address, used for canonical links, sharing previews and the sitemap.
 const SITE_HOST = 'www.vibecodeplay.co.uk';
 const SITE_URL = `https://${SITE_HOST}`;
-// Old addresses that should forward to SITE_HOST, e.g. "playtinker-concept.fly.dev".
+// Old addresses that should forward to SITE_HOST, e.g. "vibe-code-play.fly.dev".
 // Only set REDIRECT_HOSTS once the domain is confirmed working, or those visitors get stranded.
 const REDIRECT_HOSTS = new Set(['vibecodeplay.co.uk',
   ...String(process.env.REDIRECT_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean)]);
