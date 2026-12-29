@@ -75,6 +75,8 @@
   // Count frames, and stop everything if a loop has frozen the game
   var nativeRaf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = function (cb) {
+    // The tester is hidden, and browsers may slow hidden frames to 1 a second. So it uses a timer.
+    if (testMode) return setTimeout(function () { if (dead) return; frames++; cb(performance.now()); }, 16);
     return nativeRaf(function (t) { if (dead) return; frames++; cb(t); });
   };
 

@@ -5,6 +5,7 @@
   const LABEL = { pass: 'Looks good', work: 'Could improve', missing: 'Missing' };
 
   function render(el, r) {
+    const box = r.kind === 'prompt-check' ? document.getElementById('prompt') : null;
     el.hidden = false;
     el.innerHTML = `
       <div class="score">
@@ -29,16 +30,21 @@
       ${r.improvedPrompt ? `<div class="callout"><b>A good next prompt for your idea:</b>
         <p style="margin:6px 0 12px">${esc(r.improvedPrompt).replace(/\[[^\]]+\]/g, '<mark>$&</mark>')}</p>
         <button class="btn btn-dark btn-sm" type="button" data-use-prompt>Use this and fill in the gaps</button></div>` : ''}
+      ${r.understood && box ? '<div class="btn-row" style="margin:0 0 14px"><button class="btn btn-orange" type="button" data-to-studio>Take my prompt to the Studio</button></div>' : ''}
       ${r.nextStep ? `<p><b>${esc(r.nextStep)}</b></p>` : ''}
       <p class="small">${esc(r.disclaimer)}</p>
       <details class="json"><summary>See the full check record (what reviewers see)</summary><pre>${esc(JSON.stringify(r, null, 2))}</pre></details>`;
     const use = el.querySelector('[data-use-prompt]');
     if (use) use.addEventListener('click', () => {
-      const box = document.getElementById('prompt');
       box.value = r.improvedPrompt; box.dispatchEvent(new Event('input'));
       box.focus(); box.scrollIntoView({ behavior: 'smooth', block: 'center' });
       const gap = box.value.match(/\[[^\]]+\]/);                 // select the first gap, ready to type over
       if (gap) box.setSelectionRange(gap.index, gap.index + gap[0].length);
+    });
+    const go = el.querySelector('[data-to-studio]');
+    if (go) go.addEventListener('click', () => {
+      try { sessionStorage.setItem('vibecodeplay.idea', box.value.trim()); } catch (e) { /* the Studio just opens empty */ }
+      location.href = '/studio';
     });
     el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
