@@ -41,6 +41,7 @@ Pick a starter (Catcher, Runner, Gem Dash, Road Racer or Blank), then make it yo
 - **Safe preview** at phone, phone sideways, tablet and desktop sizes, plus full screen.
 - **Automatic tests** on every Run, in a hidden second sandbox: runs without errors, draws, animates, keyboard, touch, and stays inside the sandbox.
 - **Checks**: the game check record (code + sandbox results + your test plan) with reasoning and a review flag.
+- **Upgrades** (Versions tab): five big ready-made features at a time, built in as a new version. They live in `lib/upgrades.js` and need no AI.
 - **Test plan**: starter tests, Pip's ideas and your own, each marked Works or Broken.
 - **Versions**: see what changed and go back to any version.
 - **Technical view**: console, `index.html` view, full check JSON and **Export** (ZIP ready for GitHub Pages).
@@ -109,6 +110,7 @@ lib/prompt-reader.js Works out the game type, features and gaps in a prompt
 lib/pip.js           Pip: Claude gateway (when ANTHROPIC_API_KEY is set) + PII filter + rate limit
 lib/pip-demo.js      Pip practice mode (rule-based, same response shape)
 lib/game-check.js    Automatic game checks for the Studio
+lib/upgrades.js        Ready-made upgrades for the starter games
 lib/studio-templates.js, templates/   Starter games
 sandbox/runner.html  Safe preview runner (strict CSP, loop guard, automatic tests)
 public/js/studio/    Studio front end (editor, versions, zip export)

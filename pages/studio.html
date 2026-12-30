@@ -28,7 +28,7 @@
       <div id="chips" class="st-chips" aria-label="Ideas to try"></div>
       <form id="chat-form" class="st-chat-form">
         <label for="chat-input" class="sr-only">Message to Pip</label>
-        <textarea id="chat-input" data-nogrow rows="2" maxlength="2000" placeholder="Tell Pip what to change, e.g. make the basket faster"></textarea>
+        <textarea id="chat-input" data-nogrow rows="2" maxlength="2000" placeholder="Tell Pip what to change, e.g. make it faster"></textarea>
         <button class="btn btn-orange btn-sm" type="submit">Send</button>
       </form>
       <p class="small st-privacy">Don't share your name, school or address. Pip checks first and won't send personal details to an AI.</p>
@@ -108,6 +108,15 @@
     </div>
 
     <div id="p-versions" role="tabpanel" aria-labelledby="t-versions" class="st-panel" hidden>
+      <section class="st-upgrades" aria-labelledby="upgrades-title">
+        <div class="st-up-head">
+          <h3 id="upgrades-title" class="h3">Upgrades for your next version</h3>
+          <button type="button" class="linkish" id="upgrades-more" hidden>Show different ones</button>
+        </div>
+        <p class="small">Pick one and Pip builds it straight into your game as a new version.</p>
+        <ul id="upgrades" aria-live="polite"></ul>
+      </section>
+      <h3 class="h3">Your versions</h3>
       <p class="small">Every save is a version. Pip saves one automatically each time it changes your code. Break something? Go back.</p>
       <ol id="versions" class="st-versions" reversed></ol>
     </div>

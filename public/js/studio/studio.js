@@ -198,7 +198,7 @@ function renderChat() {
   const logEl = $('#chat-log');
   logEl.innerHTML = '';
   if (!project.chat.length) {
-    logEl.appendChild(chatBubble({ role: 'assistant', text: `Hi, I'm Pip! This is your ${templateName()} game. Press ▶ Run to play it. Then tell me one thing you'd like to change. Small steps work best. I'll explain everything I do.${pipMode === 'claude' ? '' : '\n\nI\'m in practice mode, so no AI is connected. I can change settings, explain the code and load ready-made starter games, but I can\'t write new code yet.'}` }));
+    logEl.appendChild(chatBubble({ role: 'assistant', text: `Hi, I'm Pip! This is your ${templateName()} game. Press ▶ Run to play it. Then tell me one thing you'd like to change. Small steps work best. I'll explain everything I do.${pipMode === 'claude' ? '' : '\n\nI\'m in practice mode, so no AI is connected. I can change settings, explain the code, load starter games and build the big upgrades in the Versions tab. I can\'t write brand new code from a description yet.'}` }));
   }
   project.chat.forEach((m) => logEl.appendChild(chatBubble(m)));
   logEl.scrollTop = logEl.scrollHeight;
@@ -394,8 +394,70 @@ $('#run-checks').addEventListener('click', async () => {
   btn.disabled = false; btn.textContent = 'Run checks';
 });
 
+/* ---------------- big upgrades ---------------- */
+const UPGRADES_SHOWN = 5;
+let upgrades = [], upgradeFrom = 0, upgradeAsk = 0;
+
+// Ask which upgrades fit the code as it is now. Called after every change of version.
+async function loadUpgrades() {
+  const ask = ++upgradeAsk;
+  let r;
+  try {
+    r = await fetch('/api/studio/upgrades', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: editor.getCode() }) }).then((x) => x.json());
+  } catch (e) { r = { ok: false, reason: 'I couldn\'t load upgrades. Check your internet connection.', upgrades: [] }; }
+  if (ask !== upgradeAsk) return;                      // a newer version arrived while we waited
+  upgrades = r.upgrades || []; upgradeFrom = 0;
+  drawUpgrades(r.reason);
+}
+function drawUpgrades(reason) {
+  const n = Math.min(UPGRADES_SHOWN, upgrades.length);
+  const shown = Array.from({ length: n }, (_, i) => upgrades[(upgradeFrom + i) % upgrades.length]);
+  $('#upgrades').innerHTML = n ? shown.map((u) => `
+    <li><span class="up-emoji" aria-hidden="true">${u.emoji}</span>
+      <div><b>${esc(u.title)}</b><span class="small">${esc(u.blurb)}</span></div>
+      <button type="button" class="btn btn-orange btn-sm" data-upgrade="${esc(u.id)}" aria-label="Build ${esc(u.title)}">Build it</button></li>`).join('')
+    : `<li class="small">${esc(reason || 'No upgrades fit this game right now.')}</li>`;
+  $('#upgrades-more').hidden = upgrades.length <= UPGRADES_SHOWN;
+}
+$('#upgrades-more').addEventListener('click', () => { upgradeFrom = (upgradeFrom + UPGRADES_SHOWN) % upgrades.length; drawUpgrades(); });
+$('#t-versions').addEventListener('click', () => { if (project) loadUpgrades(); });   // the code may have been edited since
+
+$('#upgrades').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-upgrade]');
+  if (!b || busy) return;
+  busy = true;
+  $$('#upgrades button').forEach((x) => { x.disabled = true; });
+  b.textContent = 'Building…';
+  const owner = project, before = editor.getCode();
+  let r;
+  try {
+    r = await fetch('/api/studio/upgrade', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: before, id: b.dataset.upgrade }) }).then((x) => x.json());
+  } catch (err) { r = { ok: false, reply: 'I couldn\'t connect. Check your internet and try again.' }; }
+  busy = false;
+  if (project !== owner || editor.getCode() !== before) return loadUpgrades();   // they moved on while it was building
+  const msg = { role: 'assistant', text: r.reply };
+  if (r.ok) {
+    if (store.isDirty(project)) store.addVersion(project, { by: 'you', message: 'Saved before an upgrade' });
+    project.code = r.code;
+    project.authors = carryAuthors(before, project.authors, r.code, 'p');
+    editor.setCode(project.code, project.authors);
+    const v = store.addVersion(project, { by: 'pip', message: r.summary });
+    if (v) msg.version = v.n;
+    mergeTests(r.testIdeas, 'pip');
+    renderChips(); run();
+    $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  project.chat.push(msg);
+  $('#chat-log').appendChild(chatBubble(msg));
+  $('#chat-log').scrollTop = $('#chat-log').scrollHeight;
+  store.touch(project);
+  renderVersions(); updateDirty();
+  if (!r.ok) drawUpgrades();
+});
+
 /* ---------------- versions ---------------- */
 function renderVersions() {
+  loadUpgrades();
   const vs = project.versions;
   $('#versions-count').textContent = vs.length;
   const who = { pip: '🤖 Pip', you: '🧑 You', starter: '⭐ Starter', restore: '↩ Restored' };

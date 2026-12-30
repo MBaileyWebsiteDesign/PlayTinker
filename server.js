@@ -15,6 +15,7 @@ const { checkPrompt, creatorsCheck } = require('./lib/checks');
 const { gameCheck } = require('./lib/game-check');
 const { pip, aiEnabled, MODEL } = require('./lib/pip');
 const { listTemplates } = require('./lib/studio-templates');
+const { suggestUpgrades, applyUpgrade } = require('./lib/upgrades');
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -172,6 +173,10 @@ app.post('/api/pip', async (req, res) => {
   const history = Array.isArray(b.history) ? b.history.slice(-6) : [];
   res.json(await pip({ message: b.message, code: b.code, history, ip: req.get('fly-client-ip') || req.ip }));
 });
+
+// Big ready-made upgrades for the Versions tab
+app.post('/api/studio/upgrades', (req, res) => res.json(suggestUpgrades((req.body || {}).code)));
+app.post('/api/studio/upgrade', (req, res) => res.json(applyUpgrade((req.body || {}).code, String((req.body || {}).id || ''))));
 
 app.post('/api/studio/check', (req, res) => {
   const b = req.body || {};
