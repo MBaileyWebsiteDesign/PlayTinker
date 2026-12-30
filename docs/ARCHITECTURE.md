@@ -25,7 +25,8 @@ Browser ──► Fly.io machine (Node 22 + Express)
              └── /api/prompt-check, /api/creators-check  (rule-based demo)
 ```
 
-- **No database, no cookies, no analytics, no third-party requests.** Fonts are self-hosted.
+- **No analytics, no third-party requests.** Fonts are self-hosted. Cookies are only set when someone signs in.
+- **Small SQLite database** on a Fly volume: accounts, settings and AI cost numbers. No messages, code or replies. One machine per app.
 - **Strict security headers:** CSP `default-src 'self'`, no inline scripts, frame-ancestors self.
 - **Games are isolated:** `sandbox="allow-scripts"` without `allow-same-origin` gives each game an opaque origin.
 

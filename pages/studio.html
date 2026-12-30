@@ -22,7 +22,7 @@
     <aside class="st-chat" aria-label="Chat with Pip">
       <div class="st-chat-head">
         <img src="/img/pip-icon.webp" alt="" width="40" height="40">
-        <div><b>Pip</b> <span id="pip-mode" class="tag">connecting…</span><br><span class="small">Your helper. You're the creator.</span></div>
+        <div><b>Pip</b> <span id="pip-mode" class="tag">connecting…</span><br><span class="small" id="pip-who">Your helper. You're the creator.</span></div>
       </div>
       <div id="chat-log" class="st-log" role="log" aria-live="polite" aria-label="Messages"></div>
       <div id="chips" class="st-chips" aria-label="Ideas to try"></div>
@@ -31,6 +31,7 @@
         <textarea id="chat-input" data-nogrow rows="2" maxlength="2000" placeholder="Tell Pip what to change, e.g. make it faster"></textarea>
         <button class="btn btn-orange btn-sm" type="submit">Send</button>
       </form>
+      <p id="job-size" class="job-size" aria-live="polite" hidden></p>
       <p class="small st-privacy">Don't share your name, school or address. Pip checks first and won't send personal details to an AI.</p>
     </aside>
 

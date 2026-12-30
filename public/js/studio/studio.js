@@ -9,6 +9,7 @@ const studio = $('#studio');
 let templates = [];
 let project = null;
 let pipMode = 'demo';
+let pipNote = '';            // why Pip is in practice mode
 let runId = 0;
 let lastRuntime = null;      // results from the hidden tester for the code that last ran
 let lastRunCode = null;
@@ -198,7 +199,8 @@ function renderChat() {
   const logEl = $('#chat-log');
   logEl.innerHTML = '';
   if (!project.chat.length) {
-    logEl.appendChild(chatBubble({ role: 'assistant', text: `Hi, I'm Pip! This is your ${templateName()} game. Press ▶ Run to play it. Then tell me one thing you'd like to change. Small steps work best. I'll explain everything I do.${pipMode === 'claude' ? '' : '\n\nI\'m in practice mode, so no AI is connected. I can change settings, explain the code, load starter games and build the big upgrades in the Versions tab. I can\'t write brand new code from a description yet.'}` }));
+    const practice = pipMode === 'claude' ? '' : `\n\nI'm in practice mode. ${pipNote} I can change settings, explain the code, load starter games and build the big upgrades in the Versions tab. I can't write brand new code from a description yet.`;
+    logEl.appendChild(chatBubble({ role: 'assistant', text: `Hi, I'm Pip! This is your ${templateName()} game. Press ▶ Run to play it. Then tell me one thing you'd like to change. Small steps work best. I'll explain everything I do.${practice}` }));
   }
   project.chat.forEach((m) => logEl.appendChild(chatBubble(m)));
   logEl.scrollTop = logEl.scrollHeight;
@@ -220,7 +222,7 @@ function renderChips() {
 }
 $('#chips').addEventListener('click', (e) => {
   const b = e.target.closest('.chip');
-  if (b) { $('#chat-input').value = b.textContent; $('#chat-input').focus(); }
+  if (b) { $('#chat-input').value = b.textContent; $('#chat-input').focus(); askJobSize(); }
 });
 
 $('#chat-form').addEventListener('submit', (e) => {
@@ -232,10 +234,48 @@ $('#chat-input').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#chat-form').requestSubmit(); }
 });
 
+/* A rough size for the job, shown before it's sent */
+let sizeTimer, sizeAsk = 0;
+function askJobSize() {
+  clearTimeout(sizeTimer);
+  const text = $('#chat-input').value.trim();
+  const ask = ++sizeAsk;
+  if (text.length < 4) { $('#job-size').hidden = true; return; }
+  sizeTimer = setTimeout(async () => {
+    try {
+      const res = await fetch('/api/pip/estimate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, code: editor.getCode() }) });
+      const r = await res.json();
+      if (ask !== sizeAsk || !r.size) return;       // they've typed more or sent it since
+      const el = $('#job-size');
+      el.innerHTML = `<b class="size-${r.size}">${r.tooBig ? 'Too long for Pip' : { small: 'Small job', medium: 'Medium job', big: 'Big job' }[r.size]}</b> ${esc(r.why)}`;
+      el.hidden = false;
+    } catch (e) { /* only a hint, so carry on without it */ }
+  }, 500);
+}
+$('#chat-input').addEventListener('input', askJobSize);
+
+function showPipMode(s) {
+  pipMode = s.mode;
+  pipNote = s.note || '';
+  const modeEl = $('#pip-mode');
+  modeEl.textContent = pipMode === 'claude' ? 'AI mode' : 'practice mode';
+  modeEl.title = pipMode === 'claude' ? 'Pip is using Claude to write code.' : `${pipNote} Pip can change settings, explain code and suggest tests.`;
+  if (s.user) {
+    $('#pip-who').innerHTML = `Signed in as <b>${esc(s.user.username)}</b> · <button type="button" class="linkish" id="sign-out">Sign out</button>`;
+    $('#sign-out').addEventListener('click', async () => {
+      await fetch('/api/account/sign-out', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+      location.reload();
+    });
+  } else {
+    $('#pip-who').innerHTML = 'Have an account? <a href="/sign-in">Sign in</a>';
+  }
+}
+
 async function sendToPip(text) {
   if (busy) return;
   busy = true;
   $('#chat-input').value = '';
+  askJobSize();
   const userMsg = { role: 'user', text };
   project.chat.push(userMsg);
   const logEl = $('#chat-log');
@@ -637,15 +677,11 @@ function selectTab(id) { const t = document.getElementById(id); if (t) t.click()
       fetch('/api/pip/status').then((r) => r.json()).catch(() => ({ mode: 'demo' })),
     ]);
     templates = t.templates;
-    pipMode = s.mode;
+    showPipMode(s);
   } catch (e) {
     setRun('bad', 'Could not load the studio. Check your connection and refresh.');
     return;
   }
-  const modeEl = $('#pip-mode');
-  modeEl.textContent = pipMode === 'claude' ? 'AI mode' : 'practice mode';
-  modeEl.title = pipMode === 'claude' ? 'Pip is using Claude to write code.' : 'No AI is connected yet. Pip can change settings, explain code and suggest tests.';
-
   store.load();
   const params = new URLSearchParams(location.search);
   const wanted = templates.find((x) => x.id === params.get('template'));
@@ -656,6 +692,7 @@ function selectTab(id) { const t = document.getElementById(id); if (t) t.click()
     // A new project, so nothing they've already made gets replaced
     openProject(store.create({ title: 'My new idea', template: blank.id, code: blank.code, tests: blank.tests }));
     $('#chat-input').value = idea.slice(0, 2000);
+    askJobSize();
     $('#chat-form').scrollIntoView({ block: 'center' });
     $('#chat-input').focus({ preventScroll: true });
   } else if (wanted) {

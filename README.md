@@ -30,7 +30,7 @@ npm run dev        # http://localhost:8080 (auto-reloads)
 npm test           # Node's built-in test runner
 ```
 
-Requires Node 20 or later. No AI keys or database are needed for the concept.
+Requires Node 22.13 or later. No AI key is needed. The database (SQLite, built into Node) is kept in memory unless you set `DATA_DIR=./data`.
 
 ## Creator Studio (`/studio`)
 
@@ -58,6 +58,22 @@ fly secrets set ANTHROPIC_API_KEY=sk-ant-... --app vibe-code-play
 ```
 
 Optional: `PIP_MODEL` (default `claude-sonnet-5-5`) and `PIP_RATE_LIMIT` (requests per 10 minutes per visitor, default 30). Messages that look like they contain personal information are never sent to the AI.
+
+### Costs, limits and the admin portal (`/admin`)
+
+Set the admin password as a Fly secret (12 characters or more). Until then the portal stays closed:
+
+```bash
+fly secrets set ADMIN_PASSWORD=... --app vibe-code-play-staging
+```
+
+- **Costs:** estimate and real cost of every AI request, spending per day and month. Numbers only: messages, code and replies are never stored.
+- **Users:** make accounts (nickname plus a generated sign-in code), pause, give a new code, set a personal daily limit, delete. People sign in at `/sign-in`.
+- **Settings:** AI on or off, who can use it (signed-in users by default), dollars per day (default $1), messages per user per day (default 20).
+
+Creators see a job size (small, medium, big) before they send, never money. `lib/costs.js` holds the prices and estimate rules. Update `PRICES` there if Anthropic changes them or you change `PIP_MODEL`; a model that isn't listed is counted at a high price. Estimates correct themselves after 20 real requests.
+
+Data lives on a 1 GB Fly volume (`vcp_data`, mounted at `/data`), which the deploy workflow creates. **Keep each app on one machine:** a second would have its own separate database.
 
 ## Branches and deployment
 
@@ -108,6 +124,10 @@ pages/               One HTML fragment per page
 lib/checks.js        Prompt Builder and Creator's Check logic (explainable output)
 lib/prompt-reader.js Works out the game type, features and gaps in a prompt
 lib/pip.js           Pip: Claude gateway (when ANTHROPIC_API_KEY is set) + PII filter + rate limit
+lib/costs.js         Cost estimates, real costs and the daily limit
+lib/accounts.js      Creator and admin sign-in, managing users
+lib/portal.js        /api/account and /api/admin
+lib/db.js            SQLite database and settings
 lib/pip-demo.js      Pip practice mode (rule-based, same response shape)
 lib/game-check.js    Automatic game checks for the Studio
 lib/upgrades.js        Ready-made upgrades for the starter games
