@@ -1,0 +1,12 @@
+<section class="wrap pad-sm signin">
+  <h1>Sign in</h1>
+  <p>Use the nickname and code you were given. Signing in lets you use AI Pip in the Studio. You can play, learn and make games without an account.</p>
+  <form id="signin-form" class="card form-stack">
+    <div class="field"><label for="si-name">Nickname</label><input id="si-name" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required></div>
+    <div class="field"><label for="si-code">Sign-in code</label><input id="si-code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="like maple-otter-comet-482" required></div>
+    <button class="btn btn-orange" type="submit">Sign in</button>
+    <p id="signin-msg" class="form-msg" role="alert"></p>
+  </form>
+  <p class="small">Lost your code? Ask the person who set up your account for a new one.</p>
+</section>
+<script type="module" src="/js/sign-in.js"></script>
