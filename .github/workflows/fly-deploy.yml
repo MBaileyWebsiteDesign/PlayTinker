@@ -43,13 +43,29 @@ jobs:
           fi
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - name: Create the data volume the first time
+        # The database is one file on one volume, so the app must run on a single machine.
+        run: |
+          set -euo pipefail
+          config=$([ "$GITHUB_REF_NAME" = main ] && echo fly.toml || echo fly.staging.toml)
+          app=$(sed -nE "s/^app = [\"']([^\"']+)[\"'].*/\1/p" "$config")
+          count=$(flyctl volumes list --app "$app" --json | jq '[.[]? | select(.name == "vcp_data")] | length')
+          if [ "$count" -eq 0 ]; then
+            flyctl volumes create vcp_data --app "$app" --region lhr --size 1 --count 1 --yes
+          fi
+          machines=$(flyctl machines list --app "$app" --json | jq 'length')
+          if [ "$machines" -gt 1 ]; then
+            flyctl scale count 1 --app "$app" --yes
+          fi
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       - name: Deploy staging
         if: github.ref_name == 'staging'
-        run: flyctl deploy --remote-only --config fly.staging.toml
+        run: flyctl deploy --remote-only --ha=false --config fly.staging.toml
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       - name: Deploy production
         if: github.ref_name == 'main'
-        run: flyctl deploy --remote-only --config fly.toml
+        run: flyctl deploy --remote-only --ha=false --config fly.toml
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

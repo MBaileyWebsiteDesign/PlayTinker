@@ -6,6 +6,8 @@
  *  - serves static assets and the sandboxed games from /public
  *  - exposes two demo API endpoints that show the shape of the future AI gateway
  *
+ *  - creator sign-in and the private admin portal (/admin)
+ *
  * No AI keys are needed to run the concept. See docs/ARCHITECTURE.md.
  */
 const express = require('express');
@@ -13,7 +15,9 @@ const fs = require('fs');
 const path = require('path');
 const { checkPrompt, creatorsCheck } = require('./lib/checks');
 const { gameCheck } = require('./lib/game-check');
-const { pip, aiEnabled, MODEL } = require('./lib/pip');
+const { pip, status: pipStatus, estimate: pipEstimate } = require('./lib/pip');
+const portal = require('./lib/portal');
+const { currentUser } = require('./lib/accounts');
 const { listTemplates } = require('./lib/studio-templates');
 
 const app = express();
@@ -50,6 +54,9 @@ const PAGES = {
                       description: 'Our privacy and safety commitments, and how we use AI honestly.' },
   'about':          { file: 'about',    title: 'About',                   nav: 'About',
                       description: 'Why Vibe Code Play exists, where we are now and how to help.' },
+  // Not in the menu, the sitemap or search engines
+  'sign-in':        { file: 'sign-in',  title: 'Sign in',                 nav: null, hidden: true },
+  'admin':          { file: 'admin',    title: 'Admin',                   nav: null, hidden: true },
 };
 
 // One public address: forward the bare domain (and any listed old addresses) to www.
@@ -144,7 +151,8 @@ const isProd = process.env.NODE_ENV === 'production';
 
 app.get(['/', '/:slug'], (req, res, next) => {
   const slug = req.params.slug || '';
-  if (!(slug in PAGES)) return next();
+  if (!Object.hasOwn(PAGES, slug)) return next();
+  if (PAGES[slug].hidden) res.set('X-Robots-Tag', 'noindex');
   if (!isProd || !cache.has(slug)) cache.set(slug, renderPage(slug));
   res.type('html').send(cache.get(slug));
 });
@@ -162,15 +170,39 @@ app.post('/api/creators-check', (req, res) => {
   res.json(creatorsCheck(input));
 });
 
+// ---- Sign-in and admin ----
+app.use('/api/account', portal.account);
+app.use('/api/admin', portal.admin);
+
 // ---- Creator Studio API ----
 app.get('/api/studio/templates', (req, res) => res.json({ templates: listTemplates() }));
 
-app.get('/api/pip/status', (req, res) => res.json({ mode: aiEnabled() ? 'claude' : 'demo', model: aiEnabled() ? MODEL : null }));
+app.get('/api/pip/status', (req, res) => {
+  const user = currentUser(req);
+  res.set('Cache-Control', 'no-store').json({ ...pipStatus(user), user: user ? { username: user.username } : null });
+});
 
-app.post('/api/pip', async (req, res) => {
+// A rough size for the job before it's sent. Nothing is stored and no AI is used.
+app.post('/api/pip/estimate', (req, res) => {
+  const b = req.body || {};
+  const { size, why, tooBig } = pipEstimate({ message: b.message, code: b.code, history: [] });
+  res.json({ size, why, tooBig });
+});
+
+app.post('/api/pip', async (req, res, next) => {
   const b = req.body || {};
   const history = Array.isArray(b.history) ? b.history.slice(-6) : [];
-  res.json(await pip({ message: b.message, code: b.code, history, ip: req.get('fly-client-ip') || req.ip }));
+  // Fly closes a connection that is silent for a minute, and a long game can take longer than that
+  // to write. Spaces before JSON are harmless, so send one every so often to keep the line open.
+  res.type('json');
+  const alive = setInterval(() => res.write(' '), 20000);
+  try {
+    const r = await pip({ message: b.message, code: b.code, history, ip: req.get('fly-client-ip') || req.ip, user: currentUser(req) });
+    res.end(JSON.stringify(r));
+  } catch (err) {
+    if (res.headersSent) res.end(JSON.stringify({ mode: 'error', reply: 'Something went wrong. Please try again.' }));
+    else next(err);
+  } finally { clearInterval(alive); }
 });
 
 app.post('/api/studio/check', (req, res) => {
@@ -181,9 +213,15 @@ app.post('/api/studio/check', (req, res) => {
 app.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nDisallow: /api/\nDisallow: /sandbox/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`));
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
-    Object.keys(PAGES).map((s) => `  <url><loc>${SITE_URL}/${s}</loc></url>`).join('\n')}\n</urlset>\n`));
+    Object.keys(PAGES).filter((s) => !PAGES[s].hidden).map((s) => `  <url><loc>${SITE_URL}/${s}</loc></url>`).join('\n')}\n</urlset>\n`));
 
 app.get('/healthz', (req, res) => res.json({ ok: true }));
+
+app.use('/api', (err, req, res, next) => {
+  if (!err.status || err.status >= 500) console.error('API error:', err.message);
+  if (res.headersSent) return next(err);
+  res.status(err.status || 500).json({ error: 'Something went wrong. Please try again.' });
+});
 
 app.use((req, res) => res.status(404).type('html').send(
   fillLayout({ title: 'Not found', url: SITE_URL, nav: '', page: 'notfound', body: '<section class="wrap pad center"><h1>Oops, that page wandered off.</h1><p><a class="btn btn-orange" href="/">Back home</a></p></section>' })

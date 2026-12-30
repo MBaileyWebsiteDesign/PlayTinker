@@ -5,6 +5,7 @@ const app = require('../server');
 const { respond } = require('../lib/pip-demo');
 const { templateCode, listTemplates } = require('../lib/studio-templates');
 const { gameCheck } = require('../lib/game-check');
+const { saveSettings } = require('../lib/db');
 
 let server, base;
 test.before(() => new Promise((r) => { server = app.listen(0, () => { base = `http://localhost:${server.address().port}`; r(); }); }));
@@ -72,6 +73,7 @@ test('Pip uses Claude when a key is set, and validates the reply', async () => {
   const pipPath = require.resolve('../lib/pip');
   delete require.cache[pipPath];
   process.env.ANTHROPIC_API_KEY = 'test-key';
+  saveSettings({ access: 'everyone' });
   const realFetch = global.fetch;
   let sent;
   global.fetch = async (url, opts) => {
@@ -90,6 +92,7 @@ test('Pip uses Claude when a key is set, and validates the reply', async () => {
     assert.match(sent.body.messages.at(-1).content, /<game_code>/);
   } finally {
     global.fetch = realFetch;
+    saveSettings({ access: 'users' });
     delete process.env.ANTHROPIC_API_KEY;
     delete require.cache[pipPath];
   }

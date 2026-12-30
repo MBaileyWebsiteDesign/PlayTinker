@@ -1,0 +1,67 @@
+<section class="wrap pad-sm admin" id="admin">
+  <noscript><p>The admin portal needs JavaScript turned on.</p></noscript>
+
+  <div id="ad-login" class="signin" hidden>
+    <h1>Admin</h1>
+    <div id="ad-setup" class="card peach" hidden>
+      <h2 class="h-sm">Set your admin password first</h2>
+      <p>The portal stays closed until a password is set on Fly.io. In the Fly dashboard, open this app, go to <b>Secrets</b> and add one called <code>ADMIN_PASSWORD</code> with at least <span id="ad-min">12</span> characters. Then refresh this page.</p>
+    </div>
+    <form id="ad-form" class="card form-stack" hidden>
+      <input type="text" name="username" value="admin" autocomplete="username" hidden>
+      <div class="field"><label for="ad-pass">Admin password</label><input id="ad-pass" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-orange" type="submit">Sign in</button>
+      <p id="ad-login-msg" class="form-msg" role="alert"></p>
+    </form>
+  </div>
+
+  <div id="ad-main" hidden>
+    <div class="ad-head">
+      <h1>Admin</h1>
+      <div class="btn-row"><button id="ad-refresh" class="btn btn-ghost btn-sm" type="button">Refresh</button><button id="ad-out" class="btn btn-ghost btn-sm" type="button">Sign out</button></div>
+    </div>
+    <div id="ad-alerts"></div>
+    <div class="st-tabs" role="tablist" aria-label="Admin sections">
+      <button role="tab" id="at-costs" aria-controls="ap-costs" data-hash="costs">Costs</button>
+      <button role="tab" id="at-users" aria-controls="ap-users" data-hash="users">Users <span id="users-count" class="count"></span></button>
+      <button role="tab" id="at-settings" aria-controls="ap-settings" data-hash="settings">Settings</button>
+    </div>
+
+    <div id="ap-costs" role="tabpanel" aria-labelledby="at-costs" class="ad-panel">
+      <div id="ad-tiles" class="ad-tiles"></div>
+      <div class="card">
+        <h2 class="h-sm">Spending per day, last 30 days</h2>
+        <div id="ad-chart" class="ad-chart"></div>
+        <p id="ad-chart-read" class="small" aria-live="polite"></p>
+        <details><summary>See the numbers</summary><div id="ad-days"></div></details>
+      </div>
+      <div class="card">
+        <h2 class="h-sm">Latest AI requests</h2>
+        <p class="small">Numbers only. What people type, their code and Pip's answers are never stored.</p>
+        <div id="ad-recent"></div>
+      </div>
+    </div>
+
+    <div id="ap-users" role="tabpanel" aria-labelledby="at-users" class="ad-panel" hidden>
+      <form id="user-form" class="card form-stack">
+        <h2 class="h-sm">Add a user</h2>
+        <div class="field"><label for="u-name">Nickname</label><input id="u-name" type="text" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="like RocketOtter" required><p class="small">Made up, not a real name.</p></div>
+        <label class="check"><input id="u-perm" type="checkbox"> <span>This person is an adult, or I have permission from their parent or guardian.</span></label>
+        <button class="btn btn-orange btn-sm" type="submit">Create account</button>
+        <p id="user-msg" class="form-msg" role="alert"></p>
+      </form>
+      <div id="new-code" class="card mint" tabindex="-1" hidden></div>
+      <div id="user-list"></div>
+    </div>
+
+    <form id="ap-settings" role="tabpanel" aria-labelledby="at-settings" class="ad-panel card form-stack" hidden>
+      <label class="check"><input id="s-on" type="checkbox"> <span><b>AI Pip is switched on</b><br><span class="small">Turn off to put everyone in practice mode straight away.</span></span></label>
+      <div class="field"><label for="s-access">Who can use AI Pip</label><select id="s-access"><option value="users">Signed-in users only</option><option value="everyone">Everyone, including visitors</option></select></div>
+      <div class="field"><label for="s-usd">Most to spend in a day (US dollars)</label><input id="s-usd" type="number" min="0" max="100" step="0.1" required><p class="small">Pip goes into practice mode before this is passed. It starts again at midnight, UK time.</p></div>
+      <div class="field"><label for="s-msgs">AI messages per user per day</label><input id="s-msgs" type="number" min="0" max="500" step="1" required><p class="small">You can give one user a different number on the Users tab.</p></div>
+      <button class="btn btn-orange btn-sm" type="submit">Save settings</button>
+      <p id="set-msg" class="form-msg" role="status"></p>
+    </form>
+  </div>
+</section>
+<script type="module" src="/js/admin.js"></script>
