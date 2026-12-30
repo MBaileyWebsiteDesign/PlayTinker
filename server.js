@@ -19,6 +19,7 @@ const { pip, status: pipStatus, estimate: pipEstimate } = require('./lib/pip');
 const portal = require('./lib/portal');
 const { currentUser } = require('./lib/accounts');
 const { listTemplates } = require('./lib/studio-templates');
+const { suggestUpgrades, applyUpgrade } = require('./lib/upgrades');
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -204,6 +205,10 @@ app.post('/api/pip', async (req, res, next) => {
     else next(err);
   } finally { clearInterval(alive); }
 });
+
+// Big ready-made upgrades for the Versions tab
+app.post('/api/studio/upgrades', (req, res) => res.json(suggestUpgrades((req.body || {}).code)));
+app.post('/api/studio/upgrade', (req, res) => res.json(applyUpgrade((req.body || {}).code, String((req.body || {}).id || ''))));
 
 app.post('/api/studio/check', (req, res) => {
   const b = req.body || {};
