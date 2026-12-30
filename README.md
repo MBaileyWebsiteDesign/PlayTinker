@@ -34,7 +34,7 @@ Requires Node 20 or later. No AI keys or database are needed for the concept.
 
 ## Creator Studio (`/studio`)
 
-Pick a starter (Catcher, Runner, Gem Dash or Blank), then make it your own:
+Pick a starter (Catcher, Runner, Gem Dash, Road Racer or Blank), then make it your own:
 
 - **Chat with Pip.** Every message gets a prompt score and a tip. Pip's changes are saved as a version automatically.
 - **Code view** with Pip's lines highlighted in lilac and your own in orange. You can edit it directly (`Ctrl+Enter` runs, `Ctrl+S` saves).

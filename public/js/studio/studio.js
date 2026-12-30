@@ -198,7 +198,7 @@ function renderChat() {
   const logEl = $('#chat-log');
   logEl.innerHTML = '';
   if (!project.chat.length) {
-    logEl.appendChild(chatBubble({ role: 'assistant', text: `Hi, I'm Pip! This is your ${templateName()} game. Press ▶ Run to play it. Then tell me one thing you'd like to change. Small steps work best. I'll explain everything I do.` }));
+    logEl.appendChild(chatBubble({ role: 'assistant', text: `Hi, I'm Pip! This is your ${templateName()} game. Press ▶ Run to play it. Then tell me one thing you'd like to change. Small steps work best. I'll explain everything I do.${pipMode === 'claude' ? '' : '\n\nI\'m in practice mode, so no AI is connected. I can change settings, explain the code and load ready-made starter games, but I can\'t write new code yet.'}` }));
   }
   project.chat.forEach((m) => logEl.appendChild(chatBubble(m)));
   logEl.scrollTop = logEl.scrollHeight;
@@ -208,8 +208,9 @@ function templateName() { const t = templates.find((x) => x.id === project.templ
 function renderChips() {
   const code = project.code;
   const ideas = [];
+  if (/CAR_SPEED/.test(code)) ideas.push('Make the car faster', 'More rival cars', 'More ramps please', 'More corners please');
   if (/PLAYER_SPEED/.test(code)) ideas.push('Make the player faster');
-  if (/JUMP_POWER/.test(code)) ideas.push('Make the jump higher');
+  if (/JUMP_POWER/.test(code) && !/CAR_SPEED/.test(code)) ideas.push('Make the jump higher');
   if (/BG_COLOUR/.test(code)) ideas.push('Make the background purple');
   if (/ENEMY_COUNT/.test(code)) ideas.push('Add more enemies');
   if (/BAD_CHANCE/.test(code)) ideas.push('More rocks please');
@@ -586,7 +587,16 @@ function selectTab(id) { const t = document.getElementById(id); if (t) t.click()
   store.load();
   const params = new URLSearchParams(location.search);
   const wanted = templates.find((x) => x.id === params.get('template'));
-  if (wanted) {
+  let idea = '';                                       // a prompt sent over from the Prompt Builder
+  try { idea = sessionStorage.getItem('vibecodeplay.idea') || ''; sessionStorage.removeItem('vibecodeplay.idea'); } catch (e) { /* ignore */ }
+  const blank = templates.find((x) => x.id === 'blank');
+  if (idea && blank) {
+    // A new project, so nothing they've already made gets replaced
+    openProject(store.create({ title: 'My new idea', template: blank.id, code: blank.code, tests: blank.tests }));
+    $('#chat-input').value = idea.slice(0, 2000);
+    $('#chat-form').scrollIntoView({ block: 'center' });
+    $('#chat-input').focus({ preventScroll: true });
+  } else if (wanted) {
     openProject(store.create({ title: `My ${wanted.name}`, template: wanted.id, code: wanted.code, tests: wanted.tests }));
     history.replaceState(null, '', location.pathname + location.hash);
   } else if (store.current()) {
