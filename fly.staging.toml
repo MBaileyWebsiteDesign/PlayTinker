@@ -7,6 +7,12 @@ primary_region = "lhr"   # London
 [env]
   NODE_ENV = "production"
   PORT = "8080"
+  DATA_DIR = "/data"
+
+# Accounts, settings and cost records. One volume belongs to one machine, so run only one machine.
+[mounts]
+  source = "vcp_data"
+  destination = "/data"
 
 [http_service]
   internal_port = 8080

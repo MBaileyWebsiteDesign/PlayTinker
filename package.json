@@ -5,7 +5,7 @@
   "description": "Vibe Code Play website. Vibe it. Code it. Play it.",
   "main": "server.js",
   "type": "commonjs",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22.13" },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
