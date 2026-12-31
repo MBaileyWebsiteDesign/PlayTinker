@@ -2,23 +2,25 @@
   {
     "id": "hedgehog-hop",
     "title": "Hedgehog Hop",
-    "blurb": "Jump the logs, munch the apples. How far can you go?",
-    "controls": "Space or tap to jump",
+    "blurb": "Choose from eight jumping animals, leap the logs and munch the apples. How far can you go?",
+    "controls": "Tap an animal to choose it · Space or tap to jump",
     "image": "/img/island.webp",
     "madeBy": "Vibe Code Play team (example game)",
     "visibility": "Public, approved",
     "params": [
       { "key": "gravity", "label": "Gravity", "min": 0.2, "max": 1.6, "step": 0.1, "value": 0.7, "hint": "Lower = floaty moon jumps" },
-      { "key": "jump", "label": "Jump power", "min": 6, "max": 22, "step": 1, "value": 13, "hint": "How high the hedgehog leaps" },
+      { "key": "jump", "label": "Jump power", "min": 6, "max": 22, "step": 1, "value": 13, "hint": "How high your animal leaps" },
       { "key": "speed", "label": "World speed", "min": 2, "max": 12, "step": 1, "value": 5, "hint": "Faster = harder" },
-      { "key": "colour", "label": "Hedgehog colour", "type": "color", "value": "#8B5A2B", "hint": "Make it yours" }
+      { "key": "animal", "label": "Animal", "type": "select", "value": "hedgehog", "options": [["hedgehog", "Hedgehog"], ["rabbit", "Rabbit"], ["kangaroo", "Kangaroo"], ["frog", "Frog"], ["squirrel", "Squirrel"], ["lamb", "Lamb"], ["cat", "Cat"], ["grasshopper", "Grasshopper"]], "hint": "Who you start as. You can swap before each go" },
+      { "key": "colour", "label": "Animal colour", "type": "color", "value": "#8B5A2B", "hint": "Leave it brown and each animal keeps its own colour" }
     ],
     "explain": [
       ["Section 1 · Settings", "Values like <code>GRAVITY</code> and <code>JUMP</code> are read from the web address. That is how Remix works: change the numbers, the game changes."],
-      ["Section 4 · Controls", "<code>jump()</code> only works when <code>onGround</code> is true. That rule stops the hedgehog jumping in mid-air."],
-      ["Section 5 · Gravity", "Every frame, gravity is added to the speed (<code>hog.vy += GRAVITY</code>). A jump sets the speed negative, so the hedgehog goes up, slows and falls."],
-      ["Section 5 · Collisions", "The game checks whether the hedgehog's box overlaps a log's box. If it does, the game is over."],
-      ["Section 7 · Game loop", "<code>requestAnimationFrame</code> runs update then draw about 60 times a second. Every game has a loop like this."]
+      ["Section 4 · Controls", "<code>jump()</code> only works when <code>onGround</code> is true. That rule stops your animal jumping in mid-air."],
+      ["Section 5 · The animals", "<code>ANIMALS</code> is a list. Each animal has a name, a colour and a <code>paint()</code> recipe made of ovals and lines. The jumping code is shared, so adding a new animal only means adding a new drawing."],
+      ["Section 6 · Gravity", "Every frame, gravity is added to the speed (<code>hero.vy += GRAVITY</code>). A jump sets the speed negative, so your animal goes up, slows and falls."],
+      ["Section 6 · Collisions", "The game checks whether your animal's box overlaps a log's box. If it does, the game is over."],
+      ["Section 8 · Game loop", "<code>requestAnimationFrame</code> runs update then draw about 60 times a second. Every game has a loop like this."]
     ]
   },
   {
