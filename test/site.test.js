@@ -90,3 +90,15 @@ test('full screen is available on the Play page and in the Studio', async () => 
   }
   assert.strictEqual((await ask('/js/fullscreen.js', 'www.vibecodeplay.co.uk')).status, 200);
 });
+
+test('updates show straight away: scripts are versioned and always checked, pictures are kept', async () => {
+  for (const page of ['/', '/play', '/studio', '/create', '/academy']) {
+    const { body } = await ask(page, 'www.vibecodeplay.co.uk');
+    const links = [...body.matchAll(/(?:src|href)="(\/(?:js|css)\/[^"]+)"/g)].map((m) => m[1]);
+    assert.ok(links.length >= 2, page);
+    for (const l of links) { assert.match(l, /\?v=[0-9a-f]{10}$/); assert.strictEqual((await ask(l, 'www.vibecodeplay.co.uk')).status, 200, l); }
+  }
+  const cache = async (p) => (await ask(p, 'www.vibecodeplay.co.uk')).headers['cache-control'];
+  for (const p of ['/js/play.js', '/js/studio/util.js', '/css/site.css', '/games/games.json', '/games/hover-racer/game.js', '/games/hover-racer/index.html']) assert.strictEqual(await cache(p), 'no-cache', p);
+  assert.strictEqual(await cache('/img/hover-racer.webp'), 'public, max-age=3600');
+});
