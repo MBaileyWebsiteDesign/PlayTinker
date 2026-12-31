@@ -464,3 +464,15 @@ input[type=password],input[type=number]{font:inherit;padding:12px 14px;border-ra
 .ad-limit input{width:120px;padding:7px 10px}
 .tag.warn{background:#FFE3C2;color:#7A3608}
 .ad-code{font-family:var(--mono);font-size:1.3rem;color:var(--midnight);overflow-wrap:anywhere;user-select:all}
+
+/* Full screen games. fs-fill is for iPhones, which only allow real full screen for videos */
+.fs-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}.fs-row p{margin:0;flex:1 1 240px}
+.is-full{position:fixed!important;inset:0;z-index:1000;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none;margin:0;padding:0;border-radius:0;background:#050A16;display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box}
+.is-full iframe{border-radius:0;aspect-ratio:auto;max-width:none;max-height:none;flex:none}
+.is-full .st-device{border-radius:0;box-shadow:none;flex:none}
+html.fs-fill,html.fs-fill body{overflow:hidden}
+.fs-exit{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));right:calc(6px + env(safe-area-inset-right,0px));width:44px;height:44px;border:2px solid rgba(255,255,255,.7);border-radius:50%;background:rgba(5,10,22,.8);color:#fff;font:800 1.1rem/1 sans-serif;cursor:pointer;z-index:2}
+.fs-exit:hover,.fs-exit:focus-visible{background:#fff;color:#050A16}
+.fs-exit[hidden],.fs-turn[hidden]{display:none}
+.fs-turn{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:#DCE6F2;font-weight:700;pointer-events:none}
+.fs-turn.at-side{right:auto;left:calc(12px + env(safe-area-inset-left,0px));bottom:auto;top:40%;width:130px;text-align:left}

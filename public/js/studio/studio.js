@@ -64,6 +64,7 @@ if (innerWidth <= 600) {
 }
 function fitDevice() {
   const stage = $('#stage'), device = $('#device');
+  if (stage.classList.contains('is-full')) return;     // full screen does its own sizing
   const [w, h] = SIZES[size];
   // On narrow screens the stage takes the shape of the chosen device
   stage.style.height = innerWidth <= 900 ? Math.min(stage.clientWidth * h / w, innerHeight * 0.7) + 'px' : '';
@@ -81,10 +82,7 @@ $$('.st-sizes button').forEach((b) => b.addEventListener('click', () => {
   fitDevice();
 }));
 new ResizeObserver(fitDevice).observe($('#stage'));
-$('#st-full').addEventListener('click', () => {
-  const f = $('#preview');
-  (f.requestFullscreen || f.webkitRequestFullscreen || (() => {})).call(f);
-});
+window.setUpFullScreen({ box: $('#stage'), target: $('#device'), button: $('#st-full'), ratio: 800 / 500, restore: fitDevice, focus: () => $('#preview').focus() });
 
 /* ---------------- running games safely ---------------- */
 // Two sandboxed frames: the visible preview, and a hidden tester that runs automatic tests.

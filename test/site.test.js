@@ -82,3 +82,11 @@ test('every page has its own address, no unfilled placeholders and no old name',
     assert.doesNotMatch(body, /\{\{|playtinker|vibe ?build ?play/i);
   }
 });
+
+test('full screen is available on the Play page and in the Studio', async () => {
+  for (const [page, button] of [['/play', 'game-full'], ['/studio', 'st-full']]) {
+    const { body } = await ask(page, 'www.vibecodeplay.co.uk');
+    assert.ok(body.includes(`id="${button}"`) && body.includes('/js/fullscreen.js'), page);
+  }
+  assert.strictEqual((await ask('/js/fullscreen.js', 'www.vibecodeplay.co.uk')).status, 200);
+});
