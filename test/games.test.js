@@ -233,3 +233,44 @@ test('hedgehog-hop: animals keep their own colour unless it is remixed', () => {
   assert.strictEqual(loadGame('hedgehog-hop', '?animal=frog&colour=%238b5a2b')('colourOf(ANIMALS[chosen])'), '#4FA84A');
   assert.strictEqual(loadGame('hedgehog-hop', '?animal=frog&colour=%23ff0000')('colourOf(ANIMALS[chosen])'), '#ff0000');
 });
+
+/* ---- Rotten apples in Hedgehog Hop ---- */
+test('hedgehog-hop: rotten apples only appear when switched on', () => {
+  const count = (query, before = '') => loadGame('hedgehog-hop', query)(`${before}; let n = 0; restart(); hero.size = -999;
+    for (let f = 0; f < 6000; f++) { update(); n += apples.filter((a) => a.rotten && !a.seen && (a.seen = true)).length; } n`);
+  assert.strictEqual(count(''), 0);
+  assert.strictEqual(count('?rotten=banana'), 0);
+  assert.ok(count('?rotten=on') > 10);
+  assert.ok(count('', 'rottenOn = true') > 10, 'the start-screen switch works too');
+});
+
+test('hedgehog-hop: a rotten apple means blast-off, then game over, for every animal', () => {
+  for (let i = 0; i < 8; i++) {
+    const run = loadGame('hedgehog-hop', '?rotten=on');
+    run(`chosen = ${i}; restart(); score = 20; apples.push({ x: hero.x, y: hero.y - 20, rotten: true }); update(); draw();`);
+    assert.strictEqual(run('state'), 'blastoff');
+    assert.strictEqual(run('score'), 20, 'no points for a rotten apple');
+    run('for (let f = 0; f < 200; f++) { jump(); update(); draw(); }');
+    assert.strictEqual(run('state'), 'blastoff', 'tapping cannot skip or restart it');
+    assert.ok(run('blast.y') < -40 && run('flames.length >= 0'), 'the animal has flown away');
+    run('for (let f = 0; f < 60; f++) { update(); draw(); }');
+    assert.strictEqual(run('state + ending'), 'overPfffft!');
+    run('for (let f = 0; f < 40; f++) update(); jump();');
+    assert.strictEqual(run('state + ending + blast.time'), 'playingBonk!250', 'you can play again');
+  }
+});
+
+test('hedgehog-hop: good apples still score, and a careful player can always avoid the rotten ones', () => {
+  const run = loadGame('hedgehog-hop');
+  run('restart(); apples.push({ x: hero.x, y: hero.y - 20 }); update()');
+  assert.strictEqual(run('state + score'), 'playing5');
+  // Look ahead: try every moment to jump, keep the ones that miss everything, and take the middle one
+  const careful = `(()=>{ if(!hero.onGround)return; const sim=(delay)=>{let y=FLOOR,vy=0,air=false;for(let f=1;f<=delay+60;f++){if(f===delay){vy=-JUMP}vy+=GRAVITY;y+=vy;if(y>=FLOOR){y=FLOOR;vy=0;if(f>delay)return f;}
+ for(const l of logs){const x=l.x-SPEED*f;if(hero.x+27.2>x&&hero.x-27.2<x+l.w&&y>FLOOR-l.h)return 0}
+ for(const a of apples)if(a.rotten&&Math.abs(a.x-SPEED*f-hero.x)<30&&Math.abs(a.y-(y-20))<34)return 0}return 1};
+ const next=logs.find(l=>l.x+l.w>hero.x-28);if(!next)return;const reach=Math.floor((next.x-hero.x-27.2)/SPEED);const good=[];for(let d=1;d<=reach;d++)if(sim(d))good.push(d);
+ const clears=good.filter(d=>next.x+next.w-SPEED*(d+36)<hero.x-27);const mid=clears[Math.floor(clears.length/2)];if(mid===1||(clears.length&&clears[clears.length-1]===1))jump();})()`;
+  const survived = (query) => { let n = 0; for (let i = 0; i < 40; i++) { const g = loadGame('hedgehog-hop', query); n += g(`restart(); for (let f = 0; f < 2400 && state === 'playing'; f++) { ${careful}; update(); } state`) === 'playing'; } return n; };
+  assert.strictEqual(survived(''), 40, 'without rotten apples');
+  assert.ok(survived('?rotten=on') >= 39, 'with rotten apples');
+});
