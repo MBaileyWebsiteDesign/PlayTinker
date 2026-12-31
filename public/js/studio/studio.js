@@ -210,7 +210,7 @@ function templateName() { const t = templates.find((x) => x.id === project.templ
 function renderChips() {
   const code = project.code;
   const ideas = [];
-  if (/CAR_SPEED/.test(code)) ideas.push('Make the car faster', 'More rival cars', 'More ramps please', 'More corners please');
+  if (/CAR_SPEED/.test(code)) ideas.push('Make the ship faster', 'More rivals', 'More ramps please', 'Change the camera view');
   if (/PLAYER_SPEED/.test(code)) ideas.push('Make the player faster');
   if (/JUMP_POWER/.test(code) && !/CAR_SPEED/.test(code)) ideas.push('Make the jump higher');
   if (/BG_COLOUR/.test(code)) ideas.push('Make the background purple');

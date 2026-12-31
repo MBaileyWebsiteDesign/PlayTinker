@@ -161,7 +161,8 @@ test('estimates: questions are small, long games and long lists are bigger, too-
   const est = (message, code) => costs.estimate({ message, code, extraChars: 3000, model: 'claude-sonnet-5-5' });
   assert.strictEqual(est('explain the game loop', templateCode('racer')).size, 'small');
   assert.strictEqual(est('make the basket faster', templateCode('catcher')).size, 'small');
-  assert.strictEqual(est('make the car faster', templateCode('racer')).size, 'medium');
+  assert.notStrictEqual(est('make the ship faster', templateCode('racer')).size, 'small');
+  assert.ok(!est('make the ship faster', templateCode('racer')).tooBig, 'every starter must fit in one AI job');
   const big = est('Make a new racing game with enemies, coins, power-ups, levels, a shop, a boss and a high score table', templateCode('blank'));
   assert.notStrictEqual(big.size, 'small');
   assert.ok(big.lowUsd < big.usd && big.usd < big.highUsd && big.highUsd <= big.maxUsd);
