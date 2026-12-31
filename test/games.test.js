@@ -274,3 +274,32 @@ test('hedgehog-hop: good apples still score, and a careful player can always avo
   assert.strictEqual(survived(''), 40, 'without rotten apples');
   assert.ok(survived('?rotten=on') >= 39, 'with rotten apples');
 });
+
+/* ---- Hover Racer: the library game is the Studio starter with Remix settings ---- */
+const HOVER_BOT = `if (state !== 'playing') { wait = 0; choose(); }
+  { const ramp = things.find((t) => t.type === 'ramp' && !t.done && t.z < me.z + 1500);
+    const bad = [...things.filter((t) => t.type === 'cone' && !t.done && t.z < me.z + 900), ...rivals.filter((r) => r.z < me.z + 500)].filter((o) => o.z > me.z).sort((a, b) => a.z - b.z)[0];
+    const goal = ramp ? ramp.x : bad && Math.abs(bad.x - me.x) < 0.5 ? bad.x + (bad.x > 0 ? -0.6 : 0.6) : 0;
+    keys.ArrowRight = me.x < goal - 0.04; keys.ArrowLeft = me.x > goal + 0.04; }
+  update(); if (f % 40 === 0) draw();`;
+
+test('hover-racer: matches the Studio starter, apart from the settings', () => {
+  const rest = (code) => code.slice(code.indexOf('// Each ship is better at something.'));
+  const library = fs.readFileSync(path.join(GAMES, 'hover-racer', 'game.js'), 'utf8');
+  assert.strictEqual(rest(library), rest(fs.readFileSync(path.join(__dirname, '..', 'templates', 'racer.js'), 'utf8')), 'change both files together');
+});
+
+test('hover-racer: works at the lowest and highest of every setting, and with silly values', () => {
+  const g = games.find((x) => x.id === 'hover-racer');
+  const queries = ['?' + g.params.map((p) => `${p.key}=banana`).join('&')];
+  for (const p of g.params) for (const v of p.options ? p.options.map((o) => o[0]) : p.type === 'color' ? ['%23ff0000'] : [p.min, p.max]) queries.push(`?${p.key}=${v}`);
+  for (const q of queries) {
+    const run = loadGame('hover-racer', q);
+    run(`for (let f = 0; f < 3000; f++) { ${HOVER_BOT} }`);
+    assert.ok(Number.isFinite(run('me.x + me.z + me.speed + score')) && run('me.z') > 0, q);
+  }
+});
+
+test('hover-racer: a careful player can win', () => {
+  assert.ok([1, 2, 3].some(() => { const run = loadGame('hover-racer'); return run(`choose(); for (let f = 0; f < 9000 && state === 'playing'; f++) { ${HOVER_BOT} } state`) === 'won'; }));
+});
