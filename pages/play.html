@@ -11,7 +11,10 @@
         <!-- Games run in a sandbox: no access to the website, cookies or your account. -->
         <iframe id="game-frame" sandbox="allow-scripts" title="Game" loading="lazy"></iframe>
       </div>
-      <p class="small" style="margin-top:10px"><b id="studio-title"></b> · <span id="studio-controls"></span> · Click the game first so it hears your keys.</p>
+      <div class="fs-row">
+        <button id="game-full" class="btn btn-dark btn-sm" type="button">⛶ Full screen</button>
+        <p class="small"><b id="studio-title"></b> · <span id="studio-controls"></span> · Click the game first so it hears your keys.</p>
+      </div>
       <form id="player-form" class="player-form" hidden>
         <label for="player-name">Who's playing?</label>
         <input id="player-name" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your first name or nickname">
@@ -58,4 +61,5 @@
     <div><h3>Made to be learned from</h3><p>The code is short, readable and full of comments, so curious players can become creators.</p></div>
   </div>
 </section>
+<script src="/js/fullscreen.js" defer></script>
 <script src="/js/play.js" defer></script>
