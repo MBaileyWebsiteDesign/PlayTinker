@@ -150,6 +150,36 @@
     ]
   },
   {
+    "id": "hover-racer",
+    "title": "Hover Racer",
+    "blurb": "Race hovering ships above a neon city. Leap the gaps, beat the speed gates and win upgrades.",
+    "controls": "Left and right arrows to steer, down to brake · or hold the left or right of the screen",
+    "image": "/img/hover-racer.webp",
+    "madeBy": "Vibe Code Play team (example game)",
+    "visibility": "Public, approved",
+    "params": [
+      {"key": "speed", "label": "Top speed", "min": 50, "max": 200, "step": 10, "value": 100, "hint": "Lower = easier to steer"},
+      {"key": "rivals", "label": "Rival ships", "min": 0, "max": 7, "step": 1, "value": 4, "hint": "0 = practise on your own"},
+      {"key": "rivalspeed", "label": "Rival speed (%)", "min": 50, "max": 120, "step": 2, "value": 86, "hint": "100 = as fast as you"},
+      {"key": "crystals", "label": "Energy crystals", "min": 0, "max": 50, "step": 1, "value": 14, "hint": "Things to dodge in each race"},
+      {"key": "ramps", "label": "Ramps and gaps", "min": 0, "max": 8, "step": 1, "value": 3, "hint": "Hit the ramp to leap the gap"},
+      {"key": "gates", "label": "Speed gates", "min": 0, "max": 8, "step": 1, "value": 3, "hint": "Go through fast enough to earn a star"},
+      {"key": "jump", "label": "Jump power", "min": 10, "max": 30, "step": 1, "value": 15, "hint": "How far ramps throw you"},
+      {"key": "corners", "label": "Bendy track", "min": 0, "max": 2, "step": 0.2, "value": 1, "hint": "0 = perfectly straight"},
+      {"key": "length", "label": "Race length", "min": 2, "max": 10, "step": 1, "value": 4, "hint": "Bigger = longer races"},
+      {"key": "view", "label": "Camera", "type": "select", "value": "behind", "options": [["behind", "Behind your ship"], ["driver", "Driver's view"]], "hint": "See your ship, or sit inside it"},
+      {"key": "colour", "label": "Ship colour", "type": "color", "value": "#21B6AB", "hint": "Make it yours"}
+    ],
+    "explain": [
+      ["Section 1 · Ships with strengths", "<code>CARS</code> is a list. Each ship has numbers for speed, grip and jump, where 1 is normal. Winning an upgrade simply makes one of those numbers bigger."],
+      ["Section 3 · Where things are", "Everything on the track has an <code>x</code> (left to right) and a <code>z</code> (how far along). Your ship, rivals, crystals and ramps all work this way."],
+      ["Section 5 · Corners that push", "<code>bend()</code> says how sharply the track turns at any point. In a corner it pushes you outwards, so you have to steer against it."],
+      ["Section 6 · Making it look 3D", "<code>look()</code> works out <b>perspective</b>: things further away are drawn smaller and closer to the horizon. There is no 3D engine, just one short sum."],
+      ["Section 6 · Furthest first", "Everything is sorted by distance before it is drawn, so near things cover far ones. It is called the painter's method."],
+      ["Make your own version", "Want to change more than the settings? <a href=\"/studio?template=racer\">Open Hover Racer in the Studio</a> and change any of the code."]
+    ]
+  },
+  {
     "id": "enchanted-forest",
     "title": "The Enchanted Forest",
     "namedTitle": "{name}'s Enchanted Forest",
