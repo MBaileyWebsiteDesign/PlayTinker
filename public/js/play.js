@@ -71,6 +71,10 @@ function rememberPlayer(name) {
   if (game.aspect) { frame.style.aspectRatio = game.aspect; frame.style.maxHeight = '88vh'; }
   if (game.minHeight) frame.style.minHeight = game.minHeight + 'px'; // room for buttons on narrow phones
 
+  // Full screen: "3 / 5" means 3 wide and 5 tall. Games without a shape of their own are 16 wide and 10 tall.
+  const [across, down] = (game.aspect || '16 / 10').split('/').map(Number);
+  setUpFullScreen({ box: frame.parentElement, target: frame, button: document.getElementById('game-full'), ratio: across / down, stretch: Boolean(game.aspect), focus: () => frame.focus() });
+
   // Inspect: show the real source code, with comments highlighted
   const src = await (await fetch(`/games/${game.id}/game.js`)).text();
   const lines = src.split('\n');
