@@ -12,6 +12,7 @@
  */
 const express = require('express');
 const fs = require('fs');
+const crypto = require('node:crypto');
 const path = require('path');
 const { checkPrompt, creatorsCheck } = require('./lib/checks');
 const { gameCheck } = require('./lib/game-check');
@@ -125,7 +126,23 @@ app.use(express.json({ limit: '20kb' }));
 // Games run in sandboxed iframes with no origin of their own, so the browser asks for the
 // site's fonts with CORS. Allow that for fonts only; they hold nothing private.
 app.use('/fonts', (req, res, next) => { res.set('Access-Control-Allow-Origin', '*'); next(); });
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h', index: false }));
+// Pictures and fonts can be kept for an hour. Code, styles and games must be checked every time, or
+// people get a new page with an old script after an update. The check is tiny if nothing has changed.
+app.use(express.static(path.join(__dirname, 'public'), {
+  index: false,
+  setHeaders: (res, file) => res.set('Cache-Control', /\.(js|css|json|html)$/.test(file) ? 'no-cache' : 'public, max-age=3600'),
+}));
+
+// A short code that changes whenever any script or style changes. It goes on the end of their
+// addresses, so browsers that still hold an old copy fetch the new one.
+const ASSET_VERSION = (() => {
+  const hash = crypto.createHash('sha256');
+  for (const dir of ['js', 'css']) {
+    const root = path.join(__dirname, 'public', dir);
+    for (const f of fs.readdirSync(root, { recursive: true }).map(String).sort()) if (/\.(js|css)$/.test(f)) hash.update(f).update(fs.readFileSync(path.join(root, f)));
+  }
+  return hash.digest('hex').slice(0, 10);
+})();
 
 // Fill the shared layout. The body goes in last, as-is, so page text is never treated as a placeholder.
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -133,7 +150,8 @@ function fillLayout({ title, description, url, nav, page, body }) {
   const text = { title: escapeHtml(title), description: escapeHtml(description || DESCRIPTION), url, site: SITE_URL, nav, page };
   return layout
     .replace(/\{\{(title|description|url|site|nav|page)\}\}/g, (_, k) => text[k])
-    .replace('{{body}}', () => body);
+    .replace('{{body}}', () => body)
+    .replace(/((?:src|href)="\/(?:js|css)\/[^"?]+\.(?:js|css))"/g, `$1?v=${ASSET_VERSION}"`);
 }
 
 function renderPage(slug) {
