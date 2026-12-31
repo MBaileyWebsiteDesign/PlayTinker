@@ -123,6 +123,8 @@ test('asking for a racing game gives a racing game, not a jumping one', () => {
   assert.strictEqual(r.template, 'racer');
   assert.match(r.reply, /already has: the driver's view, speed challenges, jumping, obstacles, races against others, a choice at the start and upgrades/);
   assert.doesNotMatch(r.reply, /Not in it yet/);
+  assert.match(r.code, /^const VIEW = 'driver';/m);
+  assert.match(respond({ message: 'make a racing game', code: '' }).code, /^const VIEW = 'behind';/m);
 });
 
 test('the Prompt Builder\'s suggested prompt also starts the right game', () => {
@@ -144,14 +146,14 @@ test('starters can still be asked for by name, and "my game" is never replaced',
   for (const m of ['make my racing game faster', 'make the game faster', 'make my game harder']) assert.ok(!respond({ message: m, code: templateCode('racer') }).replaceAll, m);
 });
 
-test('every Road Racer idea chip changes a setting', () => {
+test('every Hover Racer idea chip changes a setting', () => {
   const code = templateCode('racer');
-  for (const [m, re] of [['Make the car faster', /^const CAR_SPEED = 140;/m], ['More rival cars', /^const RIVAL_CARS = 5;/m], ['More ramps please', /^const RAMPS = 4;/m], ['More corners please', /^const CORNERS = 1\.4;/m], ['Make the background purple', /^const BG_COLOUR = '#7B4DFF';/m], ['make the rivals slower', /^const RIVAL_SPEED = 78;/m], ['make my car red', /^const PLAYER_COLOUR = '#FF4D4D';/m], ['20 cones', /^const CONES = 20;/m]]) {
+  for (const [m, re] of [['Make the ship faster', /^const CAR_SPEED = 140;/m], ['More rivals', /^const RIVAL_CARS = 5;/m], ['More ramps please', /^const RAMPS = 4;/m], ['More corners please', /^const CORNERS = 1\.4;/m], ['Make the background purple', /^const BG_COLOUR = '#7B4DFF';/m], ['make the rivals slower', /^const RIVAL_SPEED = 78;/m], ['make my car red', /^const PLAYER_COLOUR = '#FF4D4D';/m], ['20 cones', /^const CONES = 20;/m]]) {
     const r = respond({ message: m, code }); assert.match(r.code || r.reply, re, m);
   }
 });
 
-test('Road Racer can be won by steering well, but not by letting go of the wheel', () => {
+test('Hover Racer can be won by steering well, but not by letting go of the wheel', () => {
   const vm = require('node:vm');
   const noop = () => {};
   const race = (steer) => {
@@ -166,4 +168,11 @@ test('Road Racer can be won by steering well, but not by letting go of the wheel
     const goal = ramp ? ramp.x : bad && Math.abs(bad.x - me.x) < 0.5 ? bad.x + (bad.x > 0 ? -0.6 : 0.6) : 0;
     keys.ArrowRight = me.x < goal - 0.04; keys.ArrowLeft = me.x > goal + 0.04; }`;
   assert.ok([1, 2, 3].some(() => race(aim) === 'won'));
+});
+
+test('the Hover Racer camera can be switched both ways', () => {
+  const start = templateCode('racer');
+  const inside = respond({ message: 'Change the camera view', code: start }).code;
+  assert.match(inside, /^const VIEW = 'driver';/m);
+  assert.match(respond({ message: 'put the camera behind the ship', code: inside }).code, /^const VIEW = 'behind';/m);
 });
