@@ -1,32 +1,33 @@
-// Road Racer: a racing game seen through the driver's eyes.
-// The car drives itself forward. Steer with LEFT and RIGHT, brake with DOWN,
+// Hover Racer: super-fast hovering ships on a glowing track, high above a city.
+// Your ship flies itself forward. Steer with LEFT and RIGHT, brake with DOWN,
 // or hold the left or right side of the screen.
 
 // ---- 1. Settings: try changing these! ----
-const TITLE = 'Road Racer';
-const CAR_SPEED = 100;             // your top speed, in miles an hour
+const TITLE = 'Hover Racer';
+const VIEW = 'behind';             // the camera: 'behind' your ship, or 'driver' to sit inside it
+const CAR_SPEED = 100;             // your top speed (the dial shows 6 times this)
 const RIVAL_CARS = 4;              // how many cars you race against
 const RIVAL_SPEED = 86;            // how fast rivals are (100 = as fast as you)
-const CONES = 14;                  // obstacles in each race
+const CONES = 14;                  // glowing obstacles in each race
 const RAMPS = 3;                   // jump challenges in each race
 const SPEED_TRAPS = 3;             // speed challenges in each race
 const JUMP_POWER = 15;             // how high ramps throw you
 const RACE_LENGTH = 4;             // how long each race is
 const CORNERS = 1;                 // how bendy the road is (0 = straight)
-const BG_COLOUR = '#8FD3FF';       // the sky
-const GROUND_COLOUR = '#5DBB63';   // the grass
-const ROAD_COLOUR = '#59616F';     // the road
-const PLAYER_COLOUR = '#7B4DFF';   // your car
-// Each car is better at something. 1 is normal, bigger is better.
+const BG_COLOUR = '#24104F';       // the evening sky
+const GROUND_COLOUR = '#101A4A';   // the city far below
+const ROAD_COLOUR = '#3B4670';     // the track
+const PLAYER_COLOUR = '#21B6AB';   // your ship
+// Each ship is better at something. 1 is normal, bigger is better.
 const CARS = [
-  { name: 'Rocket', good: 'Top speed', speed: 1.08, grip: 0.9, jump: 0.95 },
-  { name: 'Gripper', good: 'Steering', speed: 1, grip: 1.3, jump: 1 },
-  { name: 'Bouncer', good: 'Big jumps', speed: 1.02, grip: 1, jump: 1.3 },
+  { name: 'Rocket', good: 'Top speed', speed: 1.08, grip: 0.9, jump: 0.95, stripe: '#FF5A5F' },
+  { name: 'Gripper', good: 'Steering', speed: 1, grip: 1.3, jump: 1, stripe: '#FFFFFF' },
+  { name: 'Bouncer', good: 'Big jumps', speed: 1.02, grip: 1, jump: 1.3, stripe: '#FFD24A' },
 ];
 const UPGRADES = [
   { name: 'Engine', good: 'Go faster', part: 'speed' },
-  { name: 'Tyres', good: 'Steer better', part: 'grip' },
-  { name: 'Springs', good: 'Jump further', part: 'jump' },
+  { name: 'Stabilisers', good: 'Steer better', part: 'grip' },
+  { name: 'Boosters', good: 'Jump further', part: 'jump' },
 ];
 
 // ---- 2. Drawing area ----
@@ -44,14 +45,14 @@ let me = { x: 0, z: 0, speed: 0, height: 0, lift: 0 };
 let things = [], rivals = [];
 let state = 'ready';               // 'ready' | 'playing' | 'won' | 'lost'
 let race = 1, score = 0, place = 1, time = 0, choice = 0, wait = 0;
-let message = '', messageTime = 0;
+let message = '', messageTime = 0, scrape = 0;
 
 function start() {
-  me = { x: 0, z: 0, speed: 0, height: 0, lift: 0 };
+  me = { x: 0, z: 0, speed: 0, height: 0, lift: 0, tilt: 0 };
   things = []; rivals = []; time = 0; state = 'playing';
   for (let i = 0; i < RAMPS; i++) {
     const z = 5000 + (FINISH - 8000) * (i + 0.5) / RAMPS, x = Math.random() - 0.5;
-    things.push({ type: 'ramp', z, x }, { type: 'water', z: z + 420, x: 0 });
+    things.push({ type: 'ramp', z, x }, { type: 'gap', z: z + 420, x: 0 });
   }
   for (let i = 0; i < SPEED_TRAPS; i++) {
     things.push({ type: 'trap', z: 3500 + (FINISH - 5000) * i / SPEED_TRAPS, x: 0 });
@@ -114,9 +115,8 @@ function update() {
   if (state !== 'playing') return;
   time += 1 / 60;
 
-  // Speed up towards your top speed. Grass and brakes slow you down.
+  // Speed up towards your top speed. Brakes slow you down.
   let top = CAR_SPEED * car.speed;
-  if (Math.abs(me.x) > 1 && me.height === 0) top *= 0.45;
   if (keys.ArrowDown || keys.KeyS) top *= 0.4;
   me.speed += (top - me.speed) * (top > me.speed ? 0.012 : 0.05);
   const before = me.z;
@@ -127,7 +127,13 @@ function update() {
   const pace = me.speed / CAR_SPEED;
   if (me.height === 0) me.x += ((right ? 1 : 0) - (left ? 1 : 0)) * 0.03 * car.grip * Math.min(1, pace * 2);
   me.x -= bend(me.z) * pace * 0.009;
-  me.x = Math.max(-1.8, Math.min(1.8, me.x));
+  me.tilt += (((right ? 1 : 0) - (left ? 1 : 0)) * 0.3 - me.tilt) * 0.15;   // lean into the turn
+  // The energy rails stop you falling off, but scraping them slows you down
+  if (Math.abs(me.x) > 0.92) {
+    me.x = Math.sign(me.x) * 0.92;
+    if (me.height === 0) { me.speed *= 0.985; scrape = 6; }
+  }
+  if (scrape > 0) scrape--;
 
   // Jumping: lift pushes you up, gravity pulls you down
   if (me.height > 0 || me.lift > 0) {
@@ -141,11 +147,11 @@ function update() {
     const near = Math.abs(me.x - t.x);
     if (t.type === 'cone' && near < 0.24 && me.height < 15) { me.speed *= 0.5; t.hit = true; say('Bump!'); }
     if (t.type === 'ramp' && near < 0.42 && me.height === 0) { me.lift = JUMP_POWER * car.jump; me.height = 1; }
-    if (t.type === 'water') {
-      if (me.height > 0) { score++; say('Great jump! +1 star'); } else { me.speed *= 0.4; say('Splash! Use the ramp'); }
+    if (t.type === 'gap') {
+      if (me.height > 0) { score++; say('Great jump! +1 star'); } else { me.speed *= 0.4; say('Mind the gap! Use the ramp'); }
     }
     if (t.type === 'trap') {
-      if (me.speed >= trapSpeed()) { score++; say('Speed challenge! +1 star'); } else say('Too slow! ' + Math.round(me.speed) + ' mph');
+      if (me.speed >= trapSpeed()) { score++; say('Speed challenge! +1 star'); } else say('Too slow! ' + dial(me.speed));
     }
   }
 
@@ -161,13 +167,17 @@ function update() {
   // First across the line wins
   if (me.z >= FINISH) { state = place === 1 ? 'won' : 'lost'; choice = 0; wait = 45; touch = 0; }
 }
+function dial(speed) { return Math.round(speed * 6) + ' km/h'; }
 function trapSpeed() { return Math.round(CAR_SPEED * car.speed * 0.8); }
 
 // ---- 6. Draw: paint the picture every frame ----
 // Things far away look smaller and closer to the horizon. That's called perspective.
+const CAMERA = VIEW === 'driver' ? 0 : 95;                  // how far the camera is behind you
+const NEAREST = 200 / (CAMERA + 200);                      // how big things look right beside you
 function look(x, ahead) {
-  const size = 200 / (ahead + 200);                        // 1 = right here, near 0 = far away
-  const turn = bend(me.z + 900) * (1 - size) * (1 - size) * 260;
+  const size = 200 / (ahead + CAMERA + 200);               // 1 = touching the camera, near 0 = far away
+  const away = Math.max(0, 1 - size / NEAREST);
+  const turn = bend(me.z + 900) * away * away * 260;
   return { size, x: W / 2 + turn + (x - me.x) * 520 * size, y: HORIZON + (H - HORIZON + me.height * 1.2) * size };
 }
 function patch(x1, x2, near, far, colour) {                // a flat shape lying on the road
@@ -183,55 +193,120 @@ function words(text, x, y, size, colour, align) {
   ctx.font = 'bold ' + size + 'px sans-serif'; ctx.textAlign = align || 'left';
   ctx.fillStyle = colour; ctx.fillText(text, x, y);
 }
-function drawRoad() {
+function poly(p, points, colour) {                         // a shape made of corners, also shrinks with distance
+  ctx.fillStyle = colour; ctx.beginPath();
+  for (const [x, y] of points) ctx.lineTo(p.x + x * p.size, p.y - y * p.size);
+  ctx.fill();
+}
+function drawSky() {
   ctx.fillStyle = BG_COLOUR; ctx.fillRect(0, 0, W, H);
-  const slide = -bend(me.z + 900) * 60;
-  ctx.fillStyle = 'rgba(40,90,110,0.35)';
-  for (let i = -1; i < 6; i++) { ctx.beginPath(); ctx.arc(i * 190 + slide, HORIZON + 50, 120, Math.PI, 0); ctx.fill(); }
+  for (let i = 0; i < 9; i++) {                            // a sunset, built from thin see-through layers
+    ctx.fillStyle = 'rgba(255,95,150,0.09)'; ctx.fillRect(0, HORIZON - 100 + i * 11, W, 110);
+  }
+  ctx.fillStyle = '#FFFFFF';
+  for (let i = 0; i < 26; i++) ctx.fillRect(i * 137 % W, 50 + i * 41 % 70, 2, 2);
+  // City towers slide sideways as the track bends. % makes them repeat for ever.
+  const slide = bend(me.z + 900) * -70 - me.x * 12;
+  for (let i = 0; i < 26; i++) {
+    const x = ((i * 47 + slide) % 1200 + 1200) % 1200 - 100, tall = 26 + i * 37 % 74, wide = 26 + i * 13 % 22;
+    ctx.fillStyle = i % 3 ? '#1A1547' : '#2A1D63'; ctx.fillRect(x, HORIZON - tall, wide, tall);
+    ctx.fillStyle = ['#FFD24A', '#7CF0FF', '#FF8AC4'][i % 3];
+    for (let w = 0; w < 5; w++) ctx.fillRect(x + 5 + w * 11 % (wide - 9), HORIZON - tall + 7 + w * 23 % (tall - 12), 3, 4);
+  }
+}
+function drawRoad() {
+  drawSky();
   ctx.fillStyle = GROUND_COLOUR; ctx.fillRect(0, HORIZON, W, H - HORIZON);
-  // The road is cut into strips, so it can bend. Far strips are longer, because they look tiny.
+  // The track is cut into strips, so it can bend. Far strips are longer, because they look tiny.
   let far = 4400 - me.z % 400;
-  while (far > 0) {
-    const near = Math.max(0, far - (far > 1600 ? 400 : 200)), odd = Math.round((far + me.z) / 200) % 2 === 0;
-    const back = far + 12;                                 // the road overlaps a little, so no gaps show
-    if (odd) patch(-9, 9, near, back, 'rgba(255,255,255,0.09)');
-    patch(-1.1, 1.1, near, far, odd ? '#FFFFFF' : '#E8423F');
+  while (far > -CAMERA) {
+    const near = Math.max(-CAMERA, far - (far > 1600 ? 400 : 200)), number = Math.round((far + me.z) / 200), odd = number % 2 === 0;
+    const back = far + 12;                                 // the track overlaps a little, so no gaps show
+    // City lights rushing past far below
+    for (let i = 0; i < 4; i++) {
+      const spot = number * 7 + i * 5, x = (i % 2 ? 1 : -1) * (1.5 + spot % 11 * 0.45);
+      patch(x, x + 0.16, near, near + (far - near) * 0.4, ['#3E57C9', '#8A3FB5', '#2AA8C4'][spot % 3]);
+    }
+    patch(-1.14, 1.14, near, back, '#0A0E2B');             // the edge of the floating track
     patch(-1, 1, near, back, ROAD_COLOUR);
-    if (odd) patch(-0.02, 0.02, near, far, '#FFFFFF');
+    if (odd) patch(-1, 1, near, far, 'rgba(255,255,255,0.05)');
+    patch(-1.1, -1.01, near, far, odd ? '#FF4FA3' : '#7CF0FF');   // glowing energy rails
+    patch(1.01, 1.1, near, far, odd ? '#FF4FA3' : '#7CF0FF');
+    if (odd) { patch(-0.35, -0.325, near, far, '#8FA0D8'); patch(0.325, 0.35, near, far, '#8FA0D8'); }
     far = near;
   }
   const line = FINISH - me.z;
-  if (line > 0 && line < 4000) for (let i = 0; i < 10; i++) patch(-1 + i * 0.2, -0.8 + i * 0.2, line, line + 90, i % 2 ? '#111111' : '#FFFFFF');
+  if (line > -CAMERA && line < 4000) for (let i = 0; i < 10; i++) patch(-1 + i * 0.2, -0.8 + i * 0.2, line, line + 90, i % 2 ? '#111111' : '#FFFFFF');
 }
 function drawThing(t, ahead) {
-  if (t.type === 'water') { patch(-1, 1, ahead, ahead + 130, '#3D9BE0'); return; }
+  if (t.type === 'gap') {                                  // a hole in the track, with warning lights
+    patch(-1.14, 1.14, ahead, ahead + 130, GROUND_COLOUR);
+    patch(-1, 1, ahead - 14, ahead, '#FF5A3C'); patch(-1, 1, ahead + 130, ahead + 144, '#FF5A3C'); return;
+  }
   if (t.type === 'ramp') {
-    patch(t.x - 0.35, t.x + 0.35, Math.max(0, ahead - 160), ahead, '#FFD24A');
-    const p = look(t.x, ahead); box(p, -182, 60, 364, 60, '#FF9842'); return;
+    patch(t.x - 0.35, t.x + 0.35, Math.max(-CAMERA, ahead - 180), ahead, '#FFB21E');
+    for (let i = 0; i < 3; i++) patch(t.x - 0.25, t.x + 0.25, Math.max(-CAMERA, ahead - 160 + i * 55), Math.max(-CAMERA, ahead - 135 + i * 55), '#FFF3B0');
+    const p = look(t.x, ahead); box(p, -182, 60, 364, 60, '#FF7A2E'); box(p, -182, 60, 364, 10, '#FFF3B0'); return;
   }
   const p = look(t.x, ahead);
-  if (t.type === 'cone' && !t.hit) { box(p, -50, 14, 100, 14, '#C24E10'); box(p, -32, 60, 64, 48, '#FF7A2E'); box(p, -18, 100, 36, 42, '#FF7A2E'); box(p, -28, 62, 56, 14, '#FFFFFF'); }
-  if (t.type === 'trap') {
-    box(p, -590, 420, 26, 420, '#172B45'); box(p, 564, 420, 26, 420, '#172B45'); box(p, -590, 470, 1180, 110, '#7B4DFF');
-    if (p.size > 0.12) words('GO ' + trapSpeed() + '+ MPH', p.x, p.y - 390 * p.size, 90 * p.size, '#FFFFFF', 'center');
+  if (t.type === 'cone' && !t.hit) {                       // a spinning energy crystal
+    const spin = 24 + Math.abs(Math.sin(me.z / 90)) * 26;
+    poly(p, [[-62, 0], [62, 0], [44, 12], [-44, 12]], '#0A0E2B');
+    poly(p, [[0, 130], [spin, 70], [0, 14], [-spin, 70]], '#FF5A3C'); poly(p, [[0, 130], [spin * 0.4, 70], [0, 14], [-spin, 70]], '#FFB38A');
+  }
+  if (t.type === 'trap') {                                 // a speed gate you fly through
+    box(p, -600, 440, 34, 440, '#1A1547'); box(p, 566, 440, 34, 440, '#1A1547');
+    box(p, -590, 440, 10, 440, '#7CF0FF'); box(p, 580, 440, 10, 440, '#7CF0FF');
+    box(p, -600, 520, 1200, 120, '#1A1547'); box(p, -600, 520, 1200, 10, '#FF4FA3'); box(p, -600, 410, 1200, 10, '#7CF0FF');
+    if (p.size > 0.12) words('GO ' + dial(trapSpeed()) + '+', p.x, p.y - 435 * p.size, 78 * p.size, '#FFFFFF', 'center');
   }
 }
-function drawRival(r, ahead) {
-  const p = look(r.x, ahead);
-  box(p, -105, 30, 45, 30, '#111111'); box(p, 60, 30, 45, 30, '#111111');
-  box(p, -110, 95, 220, 72, r.colour); box(p, -78, 150, 156, 58, r.colour); box(p, -64, 140, 128, 40, '#22324A');
-  box(p, -98, 78, 36, 18, '#B3122A'); box(p, 62, 78, 36, 18, '#B3122A');
+function drawShip(p, colour, flame, stripe = '#FFFFFF') {                      // seen from behind. flame: 0 = engines off, 1 = full power
+  const flick = flame * (0.8 + Math.random() * 0.4);
+  poly(p, [[-120, 2], [0, -8], [120, 2], [0, 12]], 'rgba(124,240,255,0.35)');        // glow underneath
+  for (const s of [-1, 1]) poly(p, [[s * 88, 36], [s * 128, 104], [s * 112, 30]], stripe);   // fins
+  poly(p, [[-118, 26], [-74, 64], [-30, 82], [30, 82], [74, 64], [118, 26], [66, 12], [-66, 12]], colour);
+  poly(p, [[-118, 26], [118, 26], [66, 12], [-66, 12]], 'rgba(0,0,0,0.35)');          // shadow along the bottom
+  poly(p, [[-12, 82], [12, 82], [18, 26], [-18, 26]], stripe);                     // racing stripe
+  poly(p, [[-30, 80], [-16, 108], [16, 108], [30, 80]], '#0C1433'); poly(p, [[-18, 86], [-10, 102], [2, 102], [-4, 86]], '#7CF0FF');
+  for (const s of [-1, 0, 1]) {                             // three engines
+    const x = p.x + s * 50 * p.size, y = p.y - (s ? 38 : 42) * p.size;
+    ctx.fillStyle = '#0C1433'; ctx.beginPath(); ctx.arc(x, y, 19 * p.size, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#3D9BFF'; ctx.beginPath(); ctx.arc(x, y, (6 + 9 * flick) * p.size, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#D6F6FF'; ctx.beginPath(); ctx.arc(x, y, (3 + 5 * flick) * p.size, 0, Math.PI * 2); ctx.fill();
+  }
 }
+function drawRival(r, ahead) { drawShip(look(r.x, ahead), r.colour, 0.6); }
+
+// Your own ship, or the cockpit if VIEW is 'driver'
 function drawCockpit() {
-  const shake = me.speed > 20 && me.height === 0 ? Math.sin(me.z / 40) * 1.5 : 0;
-  ctx.fillStyle = PLAYER_COLOUR; ctx.beginPath(); ctx.ellipse(W / 2, H + 10 + shake, 330, 95, 0, Math.PI, 0); ctx.fill();
-  ctx.fillStyle = '#1B2433'; ctx.fillRect(0, H - 42 + shake, W, 60);
-  const turning = (keys.ArrowRight || keys.KeyD || touch > 0 ? 1 : 0) - (keys.ArrowLeft || keys.KeyA || touch < 0 ? 1 : 0);
-  ctx.save(); ctx.translate(W / 2, H + 14 + shake); ctx.rotate(turning * 0.5);
-  ctx.strokeStyle = '#0C111B'; ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(0, 0, 80, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = '#0C111B'; ctx.fillRect(-78, -8, 156, 16); ctx.restore();
-  words(Math.round(me.speed) + ' mph', 24, H - 12, 26, '#FFD24A');
-  words('★ ' + score, W - 24, H - 12, 26, '#FFD24A', 'right');
+  const fast = me.speed / CAR_SPEED;
+  if (fast > 0.85) {                                       // speed lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; ctx.beginPath();
+    for (let i = 0; i < 12; i++) {
+      const a = Math.random() * Math.PI * 2, d = 230 + Math.random() * 120;
+      ctx.moveTo(W / 2 + Math.cos(a) * d * 1.5, HORIZON + Math.sin(a) * d); ctx.lineTo(W / 2 + Math.cos(a) * (d + 70) * 1.5, HORIZON + Math.sin(a) * (d + 70));
+    }
+    ctx.stroke();
+  }
+  if (VIEW === 'driver') {
+    ctx.fillStyle = PLAYER_COLOUR; ctx.beginPath(); ctx.moveTo(W / 2 - 330, H); ctx.lineTo(W / 2 - 60, H - 84); ctx.lineTo(W / 2 + 60, H - 84); ctx.lineTo(W / 2 + 330, H); ctx.fill();
+    ctx.fillStyle = '#0C1433'; ctx.fillRect(0, H - 42, W, 42);
+    ctx.save(); ctx.translate(W / 2, H - 8); ctx.rotate(me.tilt * 1.6);
+    ctx.fillStyle = '#26315F'; ctx.fillRect(-85, -14, 170, 22); ctx.fillStyle = '#7CF0FF'; ctx.fillRect(-85, -26, 16, 34); ctx.fillRect(69, -26, 16, 34); ctx.restore();
+  } else {
+    const ground = look(me.x, 0), hover = Math.sin(me.z / 160) * 3;
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(ground.x, ground.y, 78, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.translate(W / 2, HORIZON + (H - HORIZON) * NEAREST - 10 - me.height * 0.35 + hover); ctx.rotate(me.tilt);
+    drawShip({ x: 0, y: 0, size: NEAREST }, PLAYER_COLOUR, Math.min(1.5, fast), car.stripe); ctx.restore();
+  }
+  if (scrape > 0) {                                        // sparks when you touch a rail
+    const side = Math.sign(me.x);
+    for (let i = 0; i < 10; i++) { ctx.fillStyle = i % 2 ? '#FFD24A' : '#FFFFFF'; ctx.fillRect(W / 2 + side * (70 + Math.random() * 50), H - 130 + Math.random() * 60, 5, 5); }
+  }
+  ctx.fillStyle = 'rgba(10,14,43,0.75)'; ctx.fillRect(12, H - 46, 190, 36); ctx.fillRect(W - 112, H - 46, 100, 36);
+  words(dial(me.speed), 24, H - 19, 27, '#7CF0FF');
+  words('★ ' + score, W - 24, H - 19, 27, '#FFD24A', 'right');
 }
 function drawCards(title, line, cards) {
   ctx.fillStyle = 'rgba(10,18,34,0.82)'; ctx.fillRect(0, 0, W, H);
@@ -241,8 +316,8 @@ function drawCards(title, line, cards) {
     const x = 30 + i * 250;
     ctx.fillStyle = i === choice ? '#FFD24A' : '#33435F'; ctx.fillRect(x, 160, 240, 210);
     ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x + 6, 166, 228, 198);
-    ctx.fillStyle = ['#FF4D4D', '#21B6AB', '#7B4DFF'][i]; ctx.fillRect(x + 60, 225, 120, 32); ctx.fillRect(x + 84, 200, 72, 28);
-    ctx.fillStyle = '#111111'; ctx.fillRect(x + 72, 252, 26, 16); ctx.fillRect(x + 142, 252, 26, 16);
+    ctx.fillStyle = '#1A1547'; ctx.fillRect(x + 6, 166, 228, 112);
+    drawShip({ x: x + 120, y: 262, size: 0.72 }, PLAYER_COLOUR, i === choice ? 1 : 0.3, c.stripe || car.stripe);
     words(c.name, x + 120, 312, 30, '#172B45', 'center'); words(c.good, x + 120, 344, 23, '#4A5568', 'center');
   });
   words('Tap one, or use the arrows and SPACE', W / 2, 425, 24, '#FFFFFF', 'center');
@@ -250,16 +325,21 @@ function drawCards(title, line, cards) {
 function draw() {
   drawRoad();
   const all = things.map((t) => ({ t, ahead: t.z - me.z })).concat(rivals.map((r) => ({ r, ahead: r.z - me.z })));
-  all.filter((o) => o.ahead > 0 && o.ahead < 4000).sort((a, b) => b.ahead - a.ahead)
-    .forEach((o) => { if (o.r) drawRival(o.r, o.ahead); else drawThing(o.t, o.ahead); });
+  all.sort((a, b) => b.ahead - a.ahead);                   // furthest first, so near things cover far ones
+  const show = (o) => { if (o.r) drawRival(o.r, o.ahead); else drawThing(o.t, o.ahead); };
+  all.filter((o) => o.ahead > 0 && o.ahead < 4000).forEach(show);
   drawCockpit();
+  if (VIEW !== 'driver') all.filter((o) => o.ahead <= 0 && o.ahead > -70).forEach(show);   // just behind you
   ctx.fillStyle = 'rgba(10,18,34,0.7)'; ctx.fillRect(0, 0, W, 46);
   words('Race ' + race, 20, 32, 26, '#FFFFFF');
   words('Place ' + place + ' of ' + (rivals.length + 1), W / 2, 32, 26, '#FFD24A', 'center');
   words(Math.max(0, Math.ceil((FINISH - me.z) / 100)) + ' to go', W - 20, 32, 26, '#FFFFFF', 'right');
-  if (messageTime > 0 && state === 'playing') words(message, W / 2, 110, 40, '#172B45', 'center');
+  if (messageTime > 0 && state === 'playing') {
+    ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0A0E2B'; ctx.font = 'bold 40px sans-serif'; ctx.textAlign = 'center';
+    ctx.strokeText(message, W / 2, 110); words(message, W / 2, 110, 40, '#FFFFFF', 'center');
+  }
 
-  if (state === 'ready') drawCards(TITLE, 'Choose your car', CARS);
+  if (state === 'ready') drawCards(TITLE, 'Choose your ship', CARS);
   if (state === 'won') drawCards('You win! ' + time.toFixed(1) + ' seconds', 'Choose an upgrade for the next race', UPGRADES);
   if (state === 'lost') {
     ctx.fillStyle = 'rgba(10,18,34,0.82)'; ctx.fillRect(0, 0, W, H);

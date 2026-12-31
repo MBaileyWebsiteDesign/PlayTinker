@@ -8,6 +8,7 @@ const JUMP = Number(params.get('jump') || 13);          // how strong a jump is
 const SPEED = Number(params.get('speed') || 5);         // how fast the world scrolls
 const START_ANIMAL = params.get('animal') || 'hedgehog'; // who you start as
 const COLOUR = params.get('colour') || '#8B5A2B';       // your animal's colour
+let rottenOn = params.get('rotten') === 'on';           // rotten apples: also a switch on the start screen
 
 // ---- 2. Set up the drawing area ----
 const canvas = document.getElementById('game');
@@ -18,15 +19,16 @@ const FLOOR = H - 80;
 // ---- 3. The things in our game ----
 const hero = { x: 120, y: FLOOR, vy: 0, size: 34, onGround: true };
 let logs = [];        // obstacles
-let apples = [];      // collectables
+let apples = [];      // collectables (some may be rotten!)
 let score = 0;
 let best = 0;
 let frame = 0;
-let state = 'ready';  // 'ready' | 'playing' | 'over'
+let state = 'ready';  // 'ready' | 'playing' | 'blastoff' | 'over'
 let wait = 0;         // a short pause after a bonk, so a late tap doesn't skip the animal picker
 
 // ---- 4. Controls ----
 function jump() {
+  if (state === 'blastoff') return;       // too late to jump now!
   if (state !== 'playing') { if (wait <= 0) restart(); return; }
   if (hero.onGround) {
     hero.vy = -JUMP;      // negative = upwards on a canvas
@@ -35,25 +37,31 @@ function jump() {
 }
 addEventListener('keydown', (e) => {
   if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat || state === 'playing') jump(); }
-  if (state !== 'playing' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
+  if (choosing() && e.code === 'KeyR' && !e.repeat) rottenOn = !rottenOn;
+  if (choosing() && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
     e.preventDefault();
     const step = e.code === 'ArrowRight' ? 1 : -1;
     chosen = (chosen + step + ANIMALS.length) % ANIMALS.length;   // % wraps round from the last animal to the first
   }
 });
 canvas.addEventListener('pointerdown', (e) => {
-  if (state !== 'playing') {
+  if (choosing()) {
     // The canvas is stretched to fit the screen, so turn the tap into canvas numbers first
     const box = canvas.getBoundingClientRect();
     const x = (e.clientX - box.left) * W / box.width, y = (e.clientY - box.top) * H / box.height;
     const tapped = ANIMALS.findIndex((a, i) => { const c = card(i); return x > c.x && x < c.x + c.w && y > c.y && y < c.y + c.h; });
+    if (x > SWITCH.x && x < SWITCH.x + SWITCH.w && y > SWITCH.y && y < SWITCH.y + SWITCH.h) { rottenOn = !rottenOn; return; }
     if (tapped >= 0) { chosen = tapped; return; }                 // tapped an animal: choose it, don't start yet
   }
   jump();
 });
 
+const choosing = () => state === 'ready' || state === 'over';
+const SWITCH = { x: 572, y: 402, w: 186, h: 50 };   // the rotten apples switch on the start screen
+
 function restart() {
   logs = []; apples = []; score = 0; frame = 0;
+  lastLog = lastRotten = -999; logDue = false; ending = 'Bonk!';
   hero.y = FLOOR; hero.vy = 0; hero.onGround = true;
   state = 'playing';
 }
@@ -145,6 +153,7 @@ function card(i) { return { x: 42 + (i % 4) * 182, y: 112 + Math.floor(i / 4) * 
 
 // ---- 6. Update: move everything a tiny bit each frame ----
 function update() {
+  if (state === 'blastoff') { updateBlastOff(); return; }
   if (state !== 'playing') { wait--; return; }
   frame++;
 
@@ -154,10 +163,14 @@ function update() {
   if (hero.y >= FLOOR) { hero.y = FLOOR; hero.vy = 0; hero.onGround = true; }
 
   // Add a new log every so often, with a little randomness
-  if (frame % Math.max(45, 110 - Math.floor(score / 5)) === 0) {
+  if (frame % Math.max(45, 110 - Math.floor(score / 5)) === 0) logDue = true;
+  // Logs need room between them too, or you'd have to jump twice at once
+  if (logDue && frame - lastLog >= LOG_GAP && frame - lastRotten >= SAFE_GAP) {
+    logDue = false; lastLog = frame;
     logs.push({ x: W + 20, w: 30 + Math.random() * 30, h: 30 + Math.random() * 25 });
   }
   if (frame % 70 === 35) apples.push({ x: W + 20, y: FLOOR - 90 - Math.random() * 90 });
+  if (rottenOn) maybeAddRotten();
 
   logs.forEach((l) => (l.x -= SPEED));
   apples.forEach((a) => (a.x -= SPEED));
@@ -172,12 +185,101 @@ function update() {
     }
   }
   for (const a of apples) {
-    if (Math.abs(a.x - hero.x) < 30 && Math.abs(a.y - (hero.y - 20)) < 34) { a.eaten = true; score += 5; }
+    if (Math.abs(a.x - hero.x) < 30 && Math.abs(a.y - (hero.y - 20)) < 34) {
+      a.eaten = true;
+      if (a.rotten) { startBlastOff(); return; }
+      score += 5;
+    }
   }
   if (frame % 10 === 0) score++;
 }
 
-// ---- 7. Draw: paint the picture for this frame ----
+// ---- 7. Rotten apples: eat one and... oh dear ----
+// It would be unfair if jumping a log made you eat a rotten apple. So a rotten apple never
+// appears close behind a log, and a log waits if a rotten apple has just appeared.
+const SAFE_GAP = Math.min(50, Math.max(28, Math.round(1.6 * JUMP / GRAVITY)));   // in frames
+const LOG_GAP = 60;              // fewest frames between two logs
+let lastLog = -999, lastRotten = -999, logDue = false;
+let ending = 'Bonk!';            // the first word on the game-over screen
+let blast = null, flames = [];
+
+function maybeAddRotten() {
+  const clear = !logDue && frame - lastLog >= SAFE_GAP && frame - lastRotten > 110;
+  const nearFresh = Math.abs(frame % 70 - 35) < 14;      // don't overlap a good apple
+  if (!clear || nearFresh || Math.random() > 0.06) return;
+  apples.push({ x: W + 20, y: FLOOR - 90 - Math.random() * 70, rotten: true });
+  lastRotten = frame;
+}
+
+function startBlastOff() {
+  state = 'blastoff'; ending = 'Pfffft!';
+  best = Math.max(best, score);
+  blast = { time: 0, x: hero.x, y: hero.y - 20, vx: 0, vy: 0, turn: 0 };
+  flames = [];
+}
+
+const RUMBLE = 45;               // frames of tummy rumbling before take-off
+const BLAST_LENGTH = 250;        // frames until the game-over screen
+function updateBlastOff() {
+  const b = blast;
+  b.time++;
+  if (b.time < RUMBLE) {
+    b.y = Math.min(FLOOR - 20, b.y + 6);                 // drop to the ground if you were jumping
+    if (b.time % 9 === 0) flames.push({ x: b.x - 34, y: b.y + 6, vx: -1.5, vy: -0.6, life: 40, size: 7, gas: true });
+  } else {
+    b.vx += 0.07; b.vy -= 0.11;                          // the fire pushes your animal up and away
+    b.x += b.vx; b.y += b.vy;
+    b.turn = Math.sin(b.time / 7) * 0.25 - 0.45;         // wobble, with the nose pointing up
+    // Fire comes out of the back end, so turn "34 behind" to match the way your animal is tilted
+    const tailX = b.x - Math.cos(b.turn) * 34, tailY = b.y - Math.sin(b.turn) * 34 + 4;
+    if (b.y > -120) for (let i = 0; i < 4; i++) {
+      flames.push({ x: tailX, y: tailY, vx: -4 - Math.random() * 4, vy: 2 + Math.random() * 3, life: 24 + Math.random() * 14, size: 9 + Math.random() * 7 });
+    }
+  }
+  flames.forEach((f) => { f.x += f.vx; f.y += f.vy; f.life--; });
+  flames = flames.filter((f) => f.life > 0);
+  if (b.time >= BLAST_LENGTH) { state = 'over'; wait = 30; }
+}
+
+function drawBlastOff() {
+  const b = blast, animal = ANIMALS[chosen];
+  for (const f of flames) {
+    ctx.globalAlpha = Math.min(1, f.life / 18);
+    // Fire starts yellow, turns orange, then red. Gas is green.
+    oval(f.x, f.y, f.size, f.size, f.gas ? '#8FBF3F' : f.life > 24 ? '#FFE066' : f.life > 13 ? '#FF9F1C' : '#E8423F');
+  }
+  ctx.globalAlpha = 1;
+  const shake = b.time < RUMBLE ? Math.sin(b.time * 1.7) * 3 : 0;
+  ctx.save(); ctx.translate(b.x + shake, b.y); ctx.rotate(b.turn);
+  animal.paint(colourOf(animal), b.time >= RUMBLE);
+  ctx.restore();
+  if (b.time < RUMBLE) { ctx.fillStyle = INK; ctx.font = 'bold 30px sans-serif'; ctx.fillText('Uh oh...', b.x + 50, b.y - 50); }
+
+  // The words scroll up from the bottom of the screen and off the top
+  if (b.time > RUMBLE + 25) {
+    const part = (b.time - RUMBLE - 25) / (BLAST_LENGTH - RUMBLE - 25);
+    const y = H + 80 - part * (H + 110);
+    ctx.textAlign = 'center'; ctx.font = 'bold 92px sans-serif'; ctx.lineJoin = 'round';
+    ctx.lineWidth = 14; ctx.strokeStyle = INK; ctx.strokeText('GAME OVER', W / 2, y);
+    ctx.fillStyle = '#FFD24A'; ctx.fillText('GAME OVER', W / 2, y);
+    ctx.textAlign = 'left';
+  }
+}
+
+function drawRotten(a) {
+  // Brown and squashed, with a bite, a worm and wiggly smell lines, so it isn't only the colour that's different
+  oval(a.x, a.y + 1, 13, 11, '#6B5A2A'); oval(a.x - 4, a.y + 3, 4, 3, '#4A3D1A'); oval(a.x + 4, a.y - 3, 2.5, 2, '#4A3D1A');
+  oval(a.x + 12, a.y - 1, 5, 5, '#C9EAFB');
+  line([[a.x, a.y - 9], [a.x - 4, a.y - 15]], 3, '#4A3D1A');
+  line([[a.x + 7, a.y + 2], [a.x + 13, a.y + 1], [a.x + 16, a.y - 4]], 4, '#F49AC1');
+  for (const dx of [-9, 0, 9]) {
+    const points = [];
+    for (let i = 0; i < 5; i++) points.push([a.x + dx + Math.sin(i * 1.6 + frame / 6) * 3, a.y - 19 - i * 5]);
+    line(points, 2.5, '#5E8C1F');
+  }
+}
+
+// ---- 8. Draw: paint the picture for this frame ----
 function draw() {
   // sky and hills
   const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -198,6 +300,7 @@ function draw() {
 
   // apples
   apples.forEach((a) => {
+    if (a.rotten) { drawRotten(a); return; }
     ctx.fillStyle = '#E8423F'; ctx.beginPath(); ctx.arc(a.x, a.y, 11, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#3E8E41'; ctx.fillRect(a.x - 1, a.y - 17, 3, 7);
   });
@@ -205,16 +308,19 @@ function draw() {
   // your animal
   const animal = ANIMALS[chosen];
   const bob = hero.onGround ? Math.sin(frame / 3) * 2 : 0;
-  ctx.save(); ctx.translate(hero.x, hero.y - 20 + bob);
-  animal.paint(colourOf(animal), !hero.onGround);
-  ctx.restore();
+  if (state !== 'blastoff') {
+    ctx.save(); ctx.translate(hero.x, hero.y - 20 + bob);
+    animal.paint(colourOf(animal), !hero.onGround);
+    ctx.restore();
+  }
 
   // score
   ctx.fillStyle = '#172B45'; ctx.font = 'bold 26px sans-serif';
   ctx.fillText('Score ' + score, 20, 40);
   ctx.font = 'bold 16px sans-serif'; ctx.fillText('Best ' + best, 20, 64);
 
-  if (state !== 'playing') drawPicker();
+  if (state === 'blastoff') drawBlastOff();
+  if (choosing()) drawPicker();
 }
 
 // The start and game-over screen: a title, eight animals to choose from and a play button
@@ -222,7 +328,7 @@ function drawPicker() {
   ctx.fillStyle = 'rgba(23,43,69,0.85)'; ctx.fillRect(0, 0, W, H);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff'; ctx.font = 'bold 42px sans-serif';
-  ctx.fillText(state === 'ready' ? ANIMALS[chosen].name + ' Hop' : 'Bonk! Score ' + score + ' · Best ' + best, W / 2, 56);
+  ctx.fillText(state === 'ready' ? ANIMALS[chosen].name + ' Hop' : ending + ' Score ' + score + ' · Best ' + best, W / 2, 56);
   ctx.font = 'bold 22px sans-serif'; ctx.fillText('Choose your animal', W / 2, 92);
 
   ANIMALS.forEach((a, i) => {
@@ -237,11 +343,15 @@ function drawPicker() {
   ctx.fillStyle = '#FF9F1C'; ctx.fillRect(W / 2 - 150, 402, 300, 50);
   ctx.fillStyle = INK; ctx.font = 'bold 28px sans-serif';
   ctx.fillText(state === 'ready' ? 'Play' : 'Play again', W / 2, 437);
+  // The rotten apples switch. It says ON or OFF, so you don't have to rely on the colour
+  ctx.fillStyle = rottenOn ? '#C7E37A' : '#BFE3F5'; ctx.fillRect(SWITCH.x, SWITCH.y, SWITCH.w, SWITCH.h);
+  ctx.fillStyle = INK; ctx.font = 'bold 18px sans-serif'; ctx.fillText('Rotten apples', SWITCH.x + SWITCH.w / 2, SWITCH.y + 21);
+  ctx.font = 'bold 20px sans-serif'; ctx.fillText(rottenOn ? '✓ ON' : 'OFF', SWITCH.x + SWITCH.w / 2, SWITCH.y + 43);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif';
-  ctx.fillText('Keyboard: ← → to choose, SPACE to play', W / 2, 482);
+  ctx.fillText('Keyboard: ← → to choose, R for rotten apples, SPACE to play', W / 2, 482);
   ctx.textAlign = 'left';
 }
 
-// ---- 8. The game loop: update, draw, repeat about 60 times a second ----
+// ---- 9. The game loop: update, draw, repeat about 60 times a second ----
 function loop() { update(); draw(); requestAnimationFrame(loop); }
 loop();
