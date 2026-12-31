@@ -213,3 +213,23 @@ test('enchanted-forest: no child\'s name is built in, and the player\'s name is 
   for (const f of ['index.html', 'game.js', 'styles.css']) assert.doesNotMatch(fs.readFileSync(path.join(GAMES, 'enchanted-forest', f), 'utf8'), /Emily|Smartie/i, f);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'play.js'), 'utf8'), /'#name=' \+ encodeURIComponent\(player\)/);
 });
+
+test('hedgehog-hop: every animal can be chosen, drawn and played', () => {
+  const g = games.find((x) => x.id === 'hedgehog-hop');
+  const ids = g.params.find((p) => p.key === 'animal').options.map((o) => o[0]);
+  assert.deepStrictEqual([...loadGame('hedgehog-hop')('ANIMALS.map((a) => a.id)')], ids);
+  for (const id of ids) {
+    const run = loadGame('hedgehog-hop', `?animal=${id}`);
+    assert.strictEqual(run('ANIMALS[chosen].id'), id);
+    // A robot that jumps when a log is close should get well past the first few logs.
+    const score = run(`jump(); let top = 0;
+      for (let f = 0; f < 1500 && state === 'playing'; f++) { if (logs.some((l) => l.x > hero.x && l.x - hero.x < 75)) jump(); update(); draw(); top = score; } top`);
+    assert.ok(score > 60, `${id} scored ${score}`);
+  }
+  assert.strictEqual(loadGame('hedgehog-hop', '?animal=banana')('ANIMALS[chosen].id'), 'hedgehog');
+});
+
+test('hedgehog-hop: animals keep their own colour unless it is remixed', () => {
+  assert.strictEqual(loadGame('hedgehog-hop', '?animal=frog&colour=%238b5a2b')('colourOf(ANIMALS[chosen])'), '#4FA84A');
+  assert.strictEqual(loadGame('hedgehog-hop', '?animal=frog&colour=%23ff0000')('colourOf(ANIMALS[chosen])'), '#ff0000');
+});
